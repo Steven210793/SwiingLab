@@ -631,8 +631,38 @@ function sl23PracticeDetail(i){
  const rows=(r.shots||[]).map((sh,n)=>'<details class="info"><summary>Coup '+(n+1)+' · '+safe(sh.club||'Club')+'</summary>'+Object.entries(sh.metrics||{}).map(([k,v])=>'<div class="histItem"><span>'+safe(tmFields[k]||k)+'</span><b>'+safe(String(v))+'</b></div>').join('')+'</details>').join('');
  realUI(slxTop('Séance Practice','slPracticeImportHome()','Practice')+'<p>'+safe(r.date||'')+' · '+safe(r.venue||'TrackMan')+'</p><button class="secondary" onclick="tmDownload(\'TrackMan-Practice-'+i+'.json\',tmData()['+i+'])">Télécharger JSON</button><h2>Coups ('+(r.shots||[]).length+')</h2>'+rows);
 }
+const slVirtualRecapMetrics=[
+ ["Score moyen",r=>{
+  const score=slxNum(r.totalScore), par=slxNum(r.totalPar);
+  if(score!==null&&score>0&&par!==null&&par>0)return score-par;
+  const holes=Array.isArray(r.holes)?r.holes:[];
+  if(holes.length!==Number(r.holeCount)||!holes.length)return null;
+  const diffs=holes.map(h=>{const s=slxNum(h.score),p=slxNum(h.par);return s!==null&&s>0&&p!==null&&p>0?s-p:null});
+  return diffs.every(Number.isFinite)?diffs.reduce((x,y)=>x+y,0):null;
+ },false],
+ ["Fairways touchés",r=>slxNum(r.stats?.fairwaysHitPct),true],
+ ["Attaques de green",r=>slxNum(r.stats?.girPct),true],
+ ["Scrambling",r=>slxNum(r.stats?.scramblingPct),true]
+];
+function slVirtualRecapHTML(rounds){
+ const formats=[{size:18,color:"#fff"},{size:9,color:"#e3b34a"}].map(f=>({...f,cards:rounds.filter(r=>Number(r.holeCount)===f.size)}));
+ const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+ const display=(value,pct)=>{
+  if(value===null)return "—";
+  const n=Math.round(value*10)/10;
+  return pct?slPracticeNumber.format(n)+" %":(n>0?"+":n<0?"−":"")+slPracticeNumber.format(Math.abs(n));
+ };
+ const col=f=>'text-align:right;color:'+f.color+';padding:6px 4px;white-space:nowrap';
+ return '<div class="info" id="slVirtualRecap"><h3>Récap des parcours</h3>'+
+ '<div style="overflow-x:auto"><table style="width:100%;font-size:.875rem;border-collapse:collapse;font-variant-numeric:tabular-nums"><thead><tr><th scope="col" style="text-align:left">Statistique</th>'+
+ formats.map(f=>'<th scope="col" style="'+col(f)+'">'+f.size+' trous<small style="display:block;font-weight:400">'+f.cards.length+' partie'+(f.cards.length>1?'s':'')+'</small></th>').join("")+
+ '</tr></thead><tbody>'+slVirtualRecapMetrics.map(([label,read,pct],i)=>'<tr><th scope="row" style="text-align:left;padding-block:6px">'+label+(i===0?'<small class="muted" style="display:block">Par rapport au par</small>':i===2?'<small class="muted" style="display:block">Greens en régulation</small>':'')+'</th>'+
+ formats.map(f=>{const values=f.cards.map(read).filter(v=>Number.isFinite(v)&&(!pct||(v>=0&&v<=100)));return '<td data-round-format="'+f.size+'" style="'+col(f)+'" title="'+values.length+' carte(s) renseignée(s)">'+display(mean(values),pct)+'</td>'}).join("")+
+ '</tr>').join("")+'</tbody></table></div><p class="muted">Moyennes des cartes renseignées, séparées par format. Un tiret indique une donnée manquante.</p></div>';
+}
 function slVirtualHome(){
- realUI(slxTop('Parcours virtuels','slTrackmanHome()','TrackMan')+'<div class="info"><h3>Importer un 18 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,18)"></div><div class="info"><h3>Importer un 9 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,9)"></div><h2>Mes parcours par mois</h2>'+sl23Folders(slVirtualData(),'virtual')+'<div class="info"><button class="secondary" onclick="sl23ResetVirtual()">Supprimer les parcours virtuels enregistrés</button><p class="muted">Supprime uniquement les parcours virtuels et leurs statistiques. Les séances Practice restent intactes.</p></div>');
+ const rounds=slVirtualData();
+ realUI(slxTop('Parcours virtuels','slTrackmanHome()','TrackMan')+slVirtualRecapHTML(rounds)+'<div class="info"><h3>Importer un 18 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,18)"></div><div class="info"><h3>Importer un 9 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,9)"></div><h2>Mes parcours par mois</h2>'+sl23Folders(rounds,'virtual')+'<div class="info"><button class="secondary" onclick="sl23ResetVirtual()">Supprimer les parcours virtuels enregistrés</button><p class="muted">Supprime uniquement les parcours virtuels et leurs statistiques. Les séances Practice restent intactes.</p></div>');
  setActiveTab('progression');
 }
 function sl23VirtualImport(input,format){
@@ -641,7 +671,12 @@ function sl23VirtualImport(input,format){
  f.text().then(content=>{try{
  const o=JSON.parse(content);if(o?.format!=='swiinglab-trackman-courses-v1'||!Array.isArray(o.rounds)||!o.rounds.length||o.rounds.length>100)throw Error('Fichier de parcours TrackMan incompatible.');
  const prior=slVirtualData(),seen=new Set(prior.map(slVirtualFingerprint));let added=0,duplicates=0;
- for(const raw of o.rounds){const r=slVirtualNormalize({...raw,holeCount:format});r.holeCount=format;const fp=slVirtualFingerprint(r);if(seen.has(fp)){duplicates++;continue}seen.add(fp);prior.push(r);added++}
+ for(const raw of o.rounds){
+  const declared=slxNum(raw?.holeCount);
+  if(declared!==null&&declared!==format)throw Error('La partie est déclarée en '+declared+' trous. Utilise l’import correspondant.');
+  const r=slVirtualNormalize({...raw,holeCount:format}),fp=slVirtualFingerprint(r);
+  if(seen.has(fp)){duplicates++;continue}seen.add(fp);prior.push(r);added++;
+ }
  if(added)localStorage.setItem(slVirtualKey,JSON.stringify(prior));
  alert(added+' partie(s) importée(s) comme '+format+' trous. '+duplicates+' doublon(s).');slVirtualHome();
  }catch(e){alert('Import impossible : '+e.message)}finally{input.value=''}}).catch(e=>{alert('Lecture impossible : '+e.message);input.value=''});
