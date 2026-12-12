@@ -140,8 +140,7 @@ function slxRecords(){
 function slxRecordAdd(){const name=prompt("Exploit personnel (eagle, trou en un…)");if(!name||!name.trim())return;const a=slxRead("swiinglab_records_v1",[]);a.push({id:slxId(),name:name.trim(),date:new Date().toISOString().slice(0,10)});slxWrite("swiinglab_records_v1",a);slxRecords()}
 function slxBagHome(){
  slxNav("Mon sac","profile()",[
-  ['◉','Mes clubs','Têtes, shafts et distances au carry','slxClubs()',true],
-  ['▥','Mes distances','Mémo du carry en mètres','slxDistances()',true]
+  ['◉','Mes clubs','Têtes, shafts et distances au carry','slxClubs()',true]
  ]);
 }
 const slxClubsGet=(persistMigration=true)=>{
@@ -200,20 +199,6 @@ const slxPartialWedgeCarry={
  "54°":{threeQuarter:null,half:null},
  "50°":{threeQuarter:null,half:null}
 };
-function slxDistances(){
- const a=slxClubsGet();
- const carry=value=>{const n=slxNum(value);return n===null?"...":safe(String(n).replace(".",","))+" m"};
- const wedgeRef=type=>Object.hasOwn(slxPartialWedgeCarry,type)?slxPartialWedgeCarry[type]:null;
- const rows=a.map(x=>{
-  const ref=wedgeRef(x.type);
-  const distance=ref?[carry(x.carry),carry(ref.threeQuarter),carry(ref.half)].join(" / "):safe(x.carry||"—")+" m";
-  return '<tr><td>'+safe(x.type)+'</td><td style="text-align:right;white-space:nowrap">'+distance+'</td></tr>';
- }).join('');
- realUI(slxTop("Mes distances","slxBagHome()","Mon sac")+'<div class="info"><h3>Mémo Carry</h3>'+
- (a.length?'<table style="width:100%"><thead><tr><th>Club</th><th>Carry</th></tr></thead><tbody>'+rows+'</tbody></table>':slxEmpty)+
- (a.some(x=>wedgeRef(x.type))?'<p class="muted">Wedges : plein swing / ¾ swing / ½ swing.</p>':'')+
- '<p class="muted">Distances de référence au carry, en mètres.</p></div>');
-}
 const slxMaintGet=()=>slxRead("swiinglab_maintenance_v1",[]);
 function slxMaintenance(){
  const a=slxMaintGet();
