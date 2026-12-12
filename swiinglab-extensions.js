@@ -595,15 +595,14 @@ function slPracticeRecapHTML(sessions){
    '<td style="white-space:nowrap" title="'+carryCount+' coup(s) avec carry">'+(d===null?'—':(d>0?'+':d<0?'−':'')+fmt(Math.abs(d))+' m')+'</td>'+
    '<td style="white-space:nowrap">'+(counted?fmt(100*hits/counted)+' % <small>('+hits+'/'+counted+')</small>':'—')+(radius!==null?'<small class="muted" style="display:block">Rayon '+fmt(radius)+' m</small>':'')+'</td></tr>';
  }).join('')+'</tbody></table></div>')+
- '<p class="muted">Nouvelles séances validées uniquement. L’écart compare le carry moyen à ta référence. Le pourcentage ne compte que les balles avec une distance au drapeau.</p></div>';
+ '<p class="muted">Les nouveaux imports alimentent ce récap. Les anciennes séances restent dans l’historique. L’écart compare le carry moyen à ta référence. Le pourcentage ne compte que les balles avec une distance au drapeau.</p></div>';
 }
 function slPracticeImportFields(fromPractice){
  const change=fromPractice?'slPracticeImportFile(this,true)':'slPracticeImportFile(this,false)';
- return '<label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px"><input id="slPracticeCalibrated" type="checkbox" style="width:auto;min-width:16px;margin-top:3px"> Drapeau réglé à la distance de référence pour chaque club (inclure dans le récap)</label>'+
- '<input type="file" accept=".json,application/json" onchange="'+change+'">';
+ return '<input type="file" accept=".json,application/json" onchange="'+change+'">';
 }
 function slPracticeImportFile(input,fromPractice){
- tmImport(input,{practiceRecap:document.getElementById("slPracticeCalibrated")?.checked===true,onDone:fromPractice?slPracticeImportHome:slxImport});
+ tmImport(input,{practiceRecap:true,onDone:fromPractice?slPracticeImportHome:slxImport});
 }
 function slPracticeImportHome(){
  const sessions=tmData();
