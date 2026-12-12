@@ -140,11 +140,11 @@ function slxRecords(){
 function slxRecordAdd(){const name=prompt("Exploit personnel (eagle, trou en un…)");if(!name||!name.trim())return;const a=slxRead("swiinglab_records_v1",[]);a.push({id:slxId(),name:name.trim(),date:new Date().toISOString().slice(0,10)});slxWrite("swiinglab_records_v1",a);slxRecords()}
 function slxBagHome(){
  slxNav("Mon sac","profile()",[
-  ['◉','Mes clubs','Fiches individuelles et carry','slxClubs()',true],
+  ['◉','Mes clubs','Têtes, shafts et distances au carry','slxClubs()',true],
   ['▥','Mes distances','Mémo du carry en mètres','slxDistances()',true]
  ]);
 }
-const slxClubsGet=()=>{
+const slxClubsGet=(persistMigration=true)=>{
  const existing=slxRead("swiinglab_clubs_v1",[]);
  if(Array.isArray(existing)&&existing.length)return existing;
  if(localStorage.getItem("swiinglab_clubs_migrated_v1"))return [];
@@ -153,30 +153,47 @@ const slxClubsGet=()=>{
   // Ne jamais considérer automatiquement une distance totale comme un carry.
   carry:v.basis==="Total"?"":(slxNum(v.distance)??"")
  }));
+ if(!persistMigration)return out;
  if(out.length&&!slxWrite("swiinglab_clubs_v1",out))return out;
  try{localStorage.setItem("swiinglab_clubs_migrated_v1","1")}catch(e){}
  return out;
 };
+const slxClubEquipment=[
+ {clubs:["Driver"], head:"Callaway GBB Epic", headSpec:"Loft 10,5°", shaft:"Mitsubishi Chemical AV Series 65", shaftSpec:"Flex S"},
+ {clubs:["Bois 3"], head:"Callaway GBB Epic", headSpec:"Loft 15°", shaft:"Fujikura Pro 72", shaftSpec:"Flex S"},
+ {clubs:["Hybride 3"], head:"Callaway Epic", headSpec:"Loft 20°"},
+ {clubs:["Fer 4","Fer 5","Fer 6","Fer 7","Fer 8","Fer 9","PW"], head:"Titleist T150 forgés", shaft:"KBS Tour Lite", shaftSpec:"Flex Stiff"},
+ {clubs:["Wedge 50°","Wedge 54°","Wedge 60°"], head:"Titleist Vokey Design SM8", shaft:"Wedge Flex", shaftSpec:"Modèle non renseigné"},
+ {clubs:["Putter"], head:"Titleist Scotty Cameron Studio Steel Catalina", headSpec:"34 pouces · Loft 3,5° · Lie 69°"}
+];
 function slxClubs(){
- const a=slxClubsGet();
- realUI(slxTop("Mes clubs","slxBagHome()","Mon sac")+'<button class="primary" onclick="slxClubForm()">＋ Ajouter un club</button>'+
- (a.length?a.map(x=>'<div class="menuCard" onclick="slxClubForm(\''+x.id+'\')"><b>'+safe(x.type)+'</b><span class="muted">'+safe([x.brand,x.model].filter(Boolean).join(" "))+' · Carry '+safe(x.carry||"—")+' m</span></div>').join(''):slxEmpty)+
- '<p class="muted">Le carry est une référence personnelle, jamais remplacée par une séance TrackMan. Les anciens réglages de ton sac sont conservés.</p>');
+ const fmt=value=>{const n=slxNum(value);return n!==null&&n>0?slPracticeNumber.format(n)+" m":"—"};
+ const refs=new Map();
+ for(const club of slxClubsGet(false)){
+  const name=slPracticeClub(club.type),carry=slxNum(club.carry);
+  if(name&&carry>0&&!refs.has(name))refs.set(name,carry);
+ }
+ const carryFor=club=>{
+  if(club==="Putter")return '<span class="muted" aria-label="Sans objet">—</span>';
+  const type=club.replace(/^Wedge /,""), value=fmt(refs.get(type));
+  const split=Object.hasOwn(slxPartialWedgeCarry,type);
+  if(!split)return safe(value);
+  const ref=slxPartialWedgeCarry[type],three=fmt(ref.threeQuarter),half=fmt(ref.half);
+  return '<strong>'+safe(value)+'</strong><small class="muted" style="display:block;margin-top:3px">¾ : '+safe(three)+'<br>½ : '+safe(half)+'</small>';
+ };
+ const detail=(main,sub)=>main?'<strong>'+safe(main)+'</strong>'+(sub?'<small class="muted" style="display:block;margin-top:3px">'+safe(sub)+'</small>':''):'<span class="muted">—</span>';
+ const cell='padding:9px 5px;text-align:left;vertical-align:middle;border-bottom:1px solid rgba(255,255,255,.12);overflow-wrap:break-word';
+ const rows=slxClubEquipment.map(({clubs,head,headSpec,shaft,shaftSpec})=>'<tbody>'+clubs.map((club,i)=>
+  '<tr><th scope="row" style="'+cell+'">'+safe(club)+'</th>'+
+  (i===0?'<td rowspan="'+clubs.length+'" style="'+cell+'">'+detail(head,headSpec)+'</td><td rowspan="'+clubs.length+'" style="'+cell+'">'+detail(shaft,shaftSpec)+'</td>':'')+
+  '<td data-club-carry="'+safe(club)+'" style="'+cell+';white-space:nowrap">'+carryFor(club)+'</td></tr>'
+ ).join('')+'</tbody>').join('');
+ realUI(slxTop("Mes clubs","slxBagHome()","Mon sac")+
+ '<section class="info" aria-labelledby="slClubEquipmentTitle"><h3 id="slClubEquipmentTitle">Composition du sac</h3>'+
+ '<div style="overflow-x:auto"><table id="slClubEquipment" style="width:100%;border-collapse:collapse;font-size:.81rem;line-height:1.35"><thead><tr>'+
+ '<th scope="col" style="'+cell+';width:19%">Club</th><th scope="col" style="'+cell+';width:33%">Tête</th><th scope="col" style="'+cell+';width:30%">Shaft</th><th scope="col" style="'+cell+';width:18%">Carry</th>'+
+ '</tr></thead>'+rows+'</table></div><p class="muted">Distances de référence en mètres. Pour les wedges, le plein swing est indiqué en premier. Un tiret indique une donnée non renseignée ou non applicable.</p></section>');
 }
-function slxClubForm(id){
- const c=slxClubsGet().find(x=>x.id===id)||{},types=['Driver','Bois 3','Bois 5','Bois 7','Hybride 3','Hybride 4','Hybride 5','Fer 2','Fer 3','Fer 4','Fer 5','Fer 6','Fer 7','Fer 8','Fer 9','PW','50°','52°','54°','56°','58°','60°','Putter'];
- realUI(slxTop("Fiche de club","slxClubs()","Mes clubs")+'<form class="info" onsubmit="slxClubSave(event,\''+(id||"")+'\')">'+
- '<div class="field"><label>Club</label><select name="type">'+types.map(t=>'<option '+(c.type===t?"selected":"")+'>'+t+'</option>').join('')+'</select></div>'+
- [['brand','Marque'],['model','Modèle'],['shaft','Shaft'],['flex','Flex'],['loft','Loft'],['lie','Lie'],['grip','Grip'],['carry','Carry de référence (m)']].map(([k,l])=>'<div class="field"><label>'+l+'</label><input name="'+k+'" '+(k==="carry"?'type="number" min="0" step="0.1"':'')+' value="'+safe(c[k]||"")+'"></div>').join('')+
- '<button class="primary" type="submit">Enregistrer</button></form>'+
- (id?'<button class="secondary" onclick="slxClubDelete(\''+id+'\')">Supprimer ce club</button>':''));
-}
-function slxClubSave(ev,id){
- ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target)),a=slxClubsGet(),i=a.findIndex(x=>x.id===id);d.id=id||slxId();
- if(i>=0)a[i]=d;else a.push(d);
- if(slxWrite("swiinglab_clubs_v1",a)){const bag=loadBag(),c=d.type;if(!bag[c])bag[c]={};bag[c].checked=true;bag[c].distance=d.carry===""?"":Number(d.carry);bag[c].basis="Carry";saveBag(bag);slxClubs()}
-}
-function slxClubDelete(id){if(!confirm("Supprimer cette fiche ?"))return;slxWrite("swiinglab_clubs_v1",slxClubsGet().filter(x=>x.id!==id));slxClubs()}
 // Carries de référence fournis par Steven. Ils ne sont ni éditables ni écrasés par les imports.
 const slxPartialWedgeCarry={
  "60°":{threeQuarter:null,half:null},
@@ -195,7 +212,7 @@ function slxDistances(){
  realUI(slxTop("Mes distances","slxBagHome()","Mon sac")+'<div class="info"><h3>Mémo Carry</h3>'+
  (a.length?'<table style="width:100%"><thead><tr><th>Club</th><th>Carry</th></tr></thead><tbody>'+rows+'</tbody></table>':slxEmpty)+
  (a.some(x=>wedgeRef(x.type))?'<p class="muted">Wedges : plein swing / ¾ swing / ½ swing.</p>':'')+
- '<p class="muted">Pour modifier la distance plein swing, ouvre la fiche du club dans « Mes clubs ».</p></div>');
+ '<p class="muted">Distances de référence au carry, en mètres.</p></div>');
 }
 const slxMaintGet=()=>slxRead("swiinglab_maintenance_v1",[]);
 function slxMaintenance(){
