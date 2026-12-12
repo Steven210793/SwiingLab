@@ -239,7 +239,7 @@ function slxPlayer(){const p=loadProfile();
  realUI(slxTop("Profil du joueur","profile()","Mon profil")+'<p class="muted">SwiingLab · '+slxAppVersion+' · Mise à jour du '+slxAppVersionDate+'</p>'+'<form class="info" onsubmit="slxSavePlayer(event)"><div class="field"><label>Nom</label><input name="name" value="'+safe(p.name||"")+'"></div><div class="field"><label>Index de golf</label><input name="index" value="'+safe(p.index||"")+'"></div><button class="primary" type="submit">Sauvegarder</button></form>');
 }
 function slxSavePlayer(ev){ev.preventDefault();if(slxWrite("mag_profile",Object.fromEntries(new FormData(ev.target)))){alert("Profil sauvegardé.");profile()}}
-function slxImport(){realUI(slxTop("TrackMan — Importation JSON","profile()","Mon profil")+'<div class="info"><h3>Importer des données</h3><input type="file" accept=".json,application/json" onchange="tmImport(this)"><p class="muted">'+tmData().reduce((a,x)=>a+(x.shots||[]).length,0)+' coups TrackMan enregistrés.</p><button class="secondary" onclick="tmExport()">Exporter mes données TrackMan</button></div>')}
+function slxImport(){realUI(slxTop("TrackMan — Importation JSON","profile()","Mon profil")+'<div class="info"><h3>Importer des données</h3>'+slPracticeImportFields(false)+'<p class="muted">'+tmData().reduce((a,x)=>a+(x.shots||[]).length,0)+' coups TrackMan enregistrés.</p><button class="secondary" onclick="tmExport()">Exporter mes données TrackMan</button></div>')}
 function slxBackup(){realUI(slxTop("Sauvegarde complète","profile()","Mon profil")+'<div class="info"><button class="primary" onclick="tmBackup()">Télécharger / partager ma sauvegarde</button><div class="field"><label>Restaurer une sauvegarde</label><input type="file" accept=".json,application/json" onchange="tmRestore(this)"></div></div>')}
 function slxSafeURIComponent(value){return encodeURIComponent(value).replace(/'/g,'%27')}
 function slxPassport(){
@@ -539,9 +539,75 @@ function sl23Folders(items,kind){
  const groups={};items.forEach((r,i)=>{const m=sl23Month(r.date);(groups[m]??=[]).push({r,i})});
  return Object.keys(groups).sort().reverse().map(m=>'<details class="info" style="margin:8px 0"><summary>📁 '+safe(sl23MonthName(m))+' ('+groups[m].length+')</summary>'+groups[m].map(({r,i})=>'<div class="histItem"><button class="secondary" style="width:100%;text-align:left" onclick="'+(kind==='virtual'?'slVirtualDetail('+i+')':'sl23PracticeDetail('+i+')')+'">'+safe(kind==='virtual'?(r.course||'Parcours'):(r.venue||'Séance Practice'))+' · '+safe(String(r.date||'').slice(0,10))+(kind==='virtual'?' · '+sl23Fmt(r)+' trous':'')+'</button></div>').join('')+'</details>').join('')||'<p class="muted">Aucun fichier enregistré.</p>';
 }
+const slPracticeLongRadii={"Hybride 3":15,"Bois 3":20,"Driver":25};
+const slPracticeClubOrder=["Driver","Bois 3","Hybride 3","Fer 4","Fer 5","Fer 6","Fer 7","Fer 8","Fer 9","PW","50°","52°","54°","56°","58°","60°"];
+function slPracticeClub(raw){
+ const club=tmCanonClub(raw), key=club.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9°]/g,"");
+ const known=slPracticeClubOrder.find(c=>c.toLowerCase().replace(/ /g,"")===key);
+ if(known)return known;
+ const aliases={driver:"Driver","1wood":"Driver",d:"Driver","w3":"Bois 3","wood3":"Bois 3","h3":"Hybride 3","hybrid3":"Hybride 3","pitchingwedge":"PW"};
+ if(Object.hasOwn(aliases,key))return aliases[key];
+ let m=key.match(/^(?:i|iron|fer)([2-9])$/);if(m)return "Fer "+m[1];
+ m=key.match(/^(?:wedge)?(4[6-9]|5[0-9]|60)(?:°|wedge)?$/);if(m)return m[1]+"°";
+ return club;
+}
+function slPracticeRecap(sessions,clubs){
+ const refs=new Map();
+ for(const club of clubs){
+  const carry=slxNum(club.carry), name=slPracticeClub(club.type);
+  if(name&&name!=="Putter"&&(!refs.has(name)||refs.get(name)===null))refs.set(name,carry>0?carry:null);
+ }
+ const groups=new Map();
+ for(const session of sessions){
+  if(session.practiceRecapV1!==true||!Array.isArray(session.shots))continue;
+  for(const shot of session.shots){
+   const name=slPracticeClub(shot.club);
+   const amplitude=String(shot.amplitude||shot.swing||shot.swingType||"").toLowerCase();
+   if(!name||name==="Putter"||!/^(unknown|full)$/.test(tmAmplitudeOf(shot))||/3\s*[/⁄]\s*4|1\s*[/⁄]\s*2|[¾½]|trois.quarts|demi|half|quarter/.test(amplitude))continue;
+   if(!groups.has(name))groups.set(name,[]);
+   groups.get(name).push(shot.metrics||{});
+  }
+ }
+ const names=[...new Set([...refs.keys(),...groups.keys()])];
+ const order=c=>{const i=slPracticeClubOrder.indexOf(c);return i<0?100:i};
+ return names.sort((a,b)=>order(a)-order(b)||a.localeCompare(b,"fr")).map(name=>{
+  const ref=refs.get(name)??null, shots=groups.get(name)||[];
+  const radius=Object.hasOwn(slPracticeLongRadii,name)?slPracticeLongRadii[name]:ref!==null&&/^(Fer [4-9]|PW|(?:4[6-9]|5[0-9]|60)°)$/.test(name)?ref*0.05:null;
+  const carries=shots.map(s=>s.carry).filter(n=>Number.isFinite(n)&&n>=0);
+  const pins=shots.map(s=>s.distanceToPin).filter(n=>Number.isFinite(n)&&n>=0);
+  const delta=ref!==null&&carries.length?carries.reduce((a,b)=>a+b,0)/carries.length-ref:null;
+  const counted=ref!==null&&radius!==null?pins.length:0;
+  const hits=counted?pins.filter(n=>n<=radius+1e-9).length:0;
+  return {name,ref,radius,delta,counted,hits,carryCount:carries.length};
+ });
+}
+const slPracticeNumber=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1});
+function slPracticeRecapHTML(sessions){
+ const fmt=n=>slPracticeNumber.format(n);
+ const rows=slPracticeRecap(sessions,slxClubsGet());
+ return '<div class="info" id="slPracticeRecap"><h3>Récap par club</h3>'+
+ (!rows.length?'<p class="muted">Renseigne les distances de référence dans « Mon sac » pour commencer.</p>':
+ '<div style="overflow-x:auto"><table style="width:100%;font-size:.875rem;text-align:right;font-variant-numeric:tabular-nums"><thead><tr><th scope="col" style="text-align:left">Club</th><th scope="col">Réf. sac</th><th scope="col">Écart moyen</th><th scope="col">Dans le cercle</th></tr></thead><tbody>'+
+ rows.map(({name,ref,radius,delta,counted,hits,carryCount})=>{
+  const d=delta===null?null:Math.round(delta*10)/10;
+  return '<tr data-practice-club="'+safe(name)+'"><th scope="row" style="text-align:left;padding-block:6px">'+safe(name)+'</th>'+
+   '<td style="white-space:nowrap">'+(ref===null?'—':fmt(ref)+' m')+'</td>'+
+   '<td style="white-space:nowrap" title="'+carryCount+' coup(s) avec carry">'+(d===null?'—':(d>0?'+':d<0?'−':'')+fmt(Math.abs(d))+' m')+'</td>'+
+   '<td style="white-space:nowrap">'+(counted?fmt(100*hits/counted)+' % <small>('+hits+'/'+counted+')</small>':'—')+(radius!==null?'<small class="muted" style="display:block">Rayon '+fmt(radius)+' m</small>':'')+'</td></tr>';
+ }).join('')+'</tbody></table></div>')+
+ '<p class="muted">Nouvelles séances validées uniquement. L’écart compare le carry moyen à ta référence. Le pourcentage ne compte que les balles avec une distance au drapeau.</p></div>';
+}
+function slPracticeImportFields(fromPractice){
+ const change=fromPractice?'slPracticeImportFile(this,true)':'slPracticeImportFile(this,false)';
+ return '<label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px"><input id="slPracticeCalibrated" type="checkbox" style="width:auto;min-width:16px;margin-top:3px"> Drapeau réglé à la distance de référence pour chaque club (inclure dans le récap)</label>'+
+ '<input type="file" accept=".json,application/json" onchange="'+change+'">';
+}
+function slPracticeImportFile(input,fromPractice){
+ tmImport(input,{practiceRecap:document.getElementById("slPracticeCalibrated")?.checked===true,onDone:fromPractice?slPracticeImportHome:slxImport});
+}
 function slPracticeImportHome(){
  const sessions=tmData();
- realUI(slxTop('Practice','slTrackmanHome()','TrackMan')+'<div class="info"><h3>Importer une séance Practice</h3><input type="file" accept=".json,application/json" onchange="tmImport(this)"></div><h2>Mes séances par mois</h2>'+sl23Folders(sessions,'practice'));
+ realUI(slxTop('Practice','slTrackmanHome()','TrackMan')+slPracticeRecapHTML(sessions)+'<div class="info"><h3>Importer une séance Practice</h3>'+slPracticeImportFields(true)+'</div><h2>Mes séances par mois</h2>'+sl23Folders(sessions,'practice'));
  setActiveTab('progression');
 }
 function sl23PracticeDetail(i){
