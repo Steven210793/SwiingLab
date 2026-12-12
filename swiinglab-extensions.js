@@ -185,13 +185,17 @@ const slxPartialWedgeCarry={
 };
 function slxDistances(){
  const a=slxClubsGet();
- const carry=value=>{const n=slxNum(value);return n===null?"—":safe(String(n).replace(".",","))+" m"};
- const wedges=Object.entries(slxPartialWedgeCarry).map(([club,ref])=>'<tr><th scope="row">'+club+'</th><td>'+carry(a.find(x=>x.type===club)?.carry)+'</td><td>'+carry(ref.threeQuarter)+'</td><td>'+carry(ref.half)+'</td></tr>').join('');
+ const carry=value=>{const n=slxNum(value);return n===null?"...":safe(String(n).replace(".",","))+" m"};
+ const wedgeRef=type=>Object.hasOwn(slxPartialWedgeCarry,type)?slxPartialWedgeCarry[type]:null;
+ const rows=a.map(x=>{
+  const ref=wedgeRef(x.type);
+  const distance=ref?[carry(x.carry),carry(ref.threeQuarter),carry(ref.half)].join(" / "):safe(x.carry||"—")+" m";
+  return '<tr><td>'+safe(x.type)+'</td><td style="text-align:right;white-space:nowrap">'+distance+'</td></tr>';
+ }).join('');
  realUI(slxTop("Mes distances","slxBagHome()","Mon sac")+'<div class="info"><h3>Mémo Carry</h3>'+
- (a.length?'<table style="width:100%"><thead><tr><th>Club</th><th>Carry</th></tr></thead><tbody>'+a.map(x=>'<tr><td>'+safe(x.type)+'</td><td style="text-align:right">'+safe(x.carry||"—")+' m</td></tr>').join('')+'</tbody></table>':slxEmpty)+
- '<p class="muted">Pour modifier la distance plein swing, ouvre la fiche du club dans « Mes clubs ».</p></div>'+
- '<div class="info" style="overflow-x:auto"><h3>Wedges : distances de référence</h3><table style="width:100%"><thead><tr><th scope="col">Club</th><th scope="col">Plein swing</th><th scope="col">¾ swing</th><th scope="col">½ swing</th></tr></thead><tbody>'+wedges+'</tbody></table>'+
- '<p class="muted">Carry en mètres. Les références en ¾ et ½ swing sont en lecture seule. Un tiret indique une valeur non renseignée.</p></div>');
+ (a.length?'<table style="width:100%"><thead><tr><th>Club</th><th>Carry</th></tr></thead><tbody>'+rows+'</tbody></table>':slxEmpty)+
+ (a.some(x=>wedgeRef(x.type))?'<p class="muted">Wedges : plein swing / ¾ swing / ½ swing.</p>':'')+
+ '<p class="muted">Pour modifier la distance plein swing, ouvre la fiche du club dans « Mes clubs ».</p></div>');
 }
 const slxMaintGet=()=>slxRead("swiinglab_maintenance_v1",[]);
 function slxMaintenance(){
