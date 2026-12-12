@@ -551,6 +551,16 @@ function slPracticeClub(raw){
  m=key.match(/^(?:wedge)?(4[6-9]|5[0-9]|60)(?:°|wedge)?$/);if(m)return m[1]+"°";
  return club;
 }
+const slPracticeSwingLabels={full:"Plein swing",threeQuarter:"¾ swing",half:"½ swing"};
+const slPracticeSplitWedge=name=>Object.hasOwn(slxPartialWedgeCarry,name);
+function slPracticeSwing(shot){
+ const value=String(shot.amplitude||shot.swing||shot.swingType||"").toLowerCase().trim();
+ const key=value.replace(/⁄/g,"/").replace(/[^a-z0-9/¾½]/g,"");
+ if(/^(full(?:swing)?|plein(?:swing)?|complet|swingcomplet)$/.test(key))return "full";
+ if(/^(?:¾|3[/]?4|troisquarts|threequarters?)(?:swing)?$/.test(key)||key==="swing34")return "threeQuarter";
+ if(/^(?:½|1[/]?2|demi|half)(?:swing)?$/.test(key)||key==="swing12")return "half";
+ return null;
+}
 function slPracticeRecap(sessions,clubs){
  const refs=new Map();
  for(const club of clubs){
@@ -562,23 +572,30 @@ function slPracticeRecap(sessions,clubs){
   if(session.practiceRecapV1!==true||!Array.isArray(session.shots))continue;
   for(const shot of session.shots){
    const name=slPracticeClub(shot.club);
-   const amplitude=String(shot.amplitude||shot.swing||shot.swingType||"").toLowerCase();
-   if(!name||name==="Putter"||!/^(unknown|full)$/.test(tmAmplitudeOf(shot))||/3\s*[/⁄]\s*4|1\s*[/⁄]\s*2|[¾½]|trois.quarts|demi|half|quarter/.test(amplitude))continue;
-   if(!groups.has(name))groups.set(name,[]);
-   groups.get(name).push(shot.metrics||{});
+   if(!name||name==="Putter")continue;
+   const swing=slPracticeSwing(shot), split=slPracticeSplitWedge(name);
+   if(!groups.has(name))groups.set(name,new Map());
+   if(split?(!swing||shot.amplitudeUnverified):(swing==="threeQuarter"||swing==="half"))continue;
+   const key=split?swing:"full", group=groups.get(name);
+   if(!group.has(key))group.set(key,[]);
+   group.get(key).push(shot.metrics||{});
   }
  }
  const names=[...new Set([...refs.keys(),...groups.keys()])];
  const order=c=>{const i=slPracticeClubOrder.indexOf(c);return i<0?100:i};
- return names.sort((a,b)=>order(a)-order(b)||a.localeCompare(b,"fr")).map(name=>{
-  const ref=refs.get(name)??null, shots=groups.get(name)||[];
-  const radius=Object.hasOwn(slPracticeLongRadii,name)?slPracticeLongRadii[name]:ref!==null&&/^(Fer [4-9]|PW|(?:4[6-9]|5[0-9]|60)°)$/.test(name)?ref*0.05:null;
-  const carries=shots.map(s=>s.carry).filter(n=>Number.isFinite(n)&&n>=0);
-  const pins=shots.map(s=>s.distanceToPin).filter(n=>Number.isFinite(n)&&n>=0);
-  const delta=ref!==null&&carries.length?carries.reduce((a,b)=>a+b,0)/carries.length-ref:null;
-  const counted=ref!==null&&radius!==null?pins.length:0;
-  const hits=counted?pins.filter(n=>n<=radius+1e-9).length:0;
-  return {name,ref,radius,delta,counted,hits,carryCount:carries.length};
+ return names.sort((a,b)=>order(a)-order(b)||a.localeCompare(b,"fr")).flatMap(name=>{
+  const split=slPracticeSplitWedge(name), swings=split?Object.keys(slPracticeSwingLabels):["full"];
+  return swings.map(swing=>{
+   const value=swing==="full"?refs.get(name):slxNum(slxPartialWedgeCarry[name]?.[swing]);
+   const ref=value>0?value:null, shots=groups.get(name)?.get(swing)||[];
+   const radius=Object.hasOwn(slPracticeLongRadii,name)?slPracticeLongRadii[name]:ref!==null&&/^(Fer [4-9]|PW|(?:4[6-9]|5[0-9]|60)°)$/.test(name)?ref*0.05:null;
+   const carries=shots.map(s=>s.carry).filter(n=>Number.isFinite(n)&&n>=0);
+   const pins=shots.map(s=>s.distanceToPin).filter(n=>Number.isFinite(n)&&n>=0);
+   const delta=ref!==null&&carries.length?carries.reduce((a,b)=>a+b,0)/carries.length-ref:null;
+   const counted=ref!==null&&radius!==null?pins.length:0;
+   const hits=counted?pins.filter(n=>n<=radius+1e-9).length:0;
+   return {name,swing,label:split?slPracticeSwingLabels[swing]:null,ref,radius,delta,counted,hits,carryCount:carries.length};
+  });
  });
 }
 const slPracticeNumber=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1});
@@ -588,14 +605,14 @@ function slPracticeRecapHTML(sessions){
  return '<div class="info" id="slPracticeRecap"><h3>Récap par club</h3>'+
  (!rows.length?'<p class="muted">Renseigne les distances de référence dans « Mon sac » pour commencer.</p>':
  '<div style="overflow-x:auto"><table style="width:100%;font-size:.875rem;text-align:right;font-variant-numeric:tabular-nums"><thead><tr><th scope="col" style="text-align:left">Club</th><th scope="col">Réf. sac</th><th scope="col">Écart moyen</th><th scope="col">Dans le cercle</th></tr></thead><tbody>'+
- rows.map(({name,ref,radius,delta,counted,hits,carryCount})=>{
+ rows.map(({name,swing,label,ref,radius,delta,counted,hits,carryCount})=>{
   const d=delta===null?null:Math.round(delta*10)/10;
-  return '<tr data-practice-club="'+safe(name)+'"><th scope="row" style="text-align:left;padding-block:6px">'+safe(name)+'</th>'+
+  return '<tr data-practice-club="'+safe(name)+'" data-practice-swing="'+swing+'"><th scope="row" style="text-align:left;padding-block:6px">'+safe(name)+(label?'<small class="muted" style="display:block">'+label+'</small>':"")+'</th>'+
    '<td style="white-space:nowrap">'+(ref===null?'—':fmt(ref)+' m')+'</td>'+
    '<td style="white-space:nowrap" title="'+carryCount+' coup(s) avec carry">'+(d===null?'—':(d>0?'+':d<0?'−':'')+fmt(Math.abs(d))+' m')+'</td>'+
    '<td style="white-space:nowrap">'+(counted?fmt(100*hits/counted)+' % <small>('+hits+'/'+counted+')</small>':'—')+(radius!==null?'<small class="muted" style="display:block">Rayon '+fmt(radius)+' m</small>':'')+'</td></tr>';
  }).join('')+'</tbody></table></div>')+
- '<p class="muted">Les nouveaux imports alimentent ce récap. Les anciennes séances restent dans l’historique. L’écart compare le carry moyen à ta référence. Le pourcentage ne compte que les balles avec une distance au drapeau.</p></div>';
+ '<p class="muted">Les nouveaux imports alimentent ce récap. Les anciennes séances restent dans l’historique. L’écart compare le carry moyen à ta référence. Le pourcentage ne compte que les balles avec une distance au drapeau. Pour les wedges 50°, 54° et 60°, les coups sont classés seulement si le type de swing est renseigné.</p></div>';
 }
 function slPracticeImportFields(fromPractice){
  const change=fromPractice?'slPracticeImportFile(this,true)':'slPracticeImportFile(this,false)';
