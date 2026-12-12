@@ -525,7 +525,7 @@ function slxTraining(){
  ]);
 }
 let sl22Draft=null;
-function sl22Start(){realUI(slxTop("Parcours d’entraînement","slxTraining()","Entraînement")+'<form class="info" onsubmit="sl22Begin(event)"><div class="field"><label>Nom du parcours</label><input name="course" required maxlength="150"></div><div class="field"><label>Date</label><input name="date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>Nombre de trous</label><select name="count"><option value="9">9 trous</option><option value="18">18 trous</option></select></div><button class="primary" type="submit">Suivant</button></form>')}
+function sl22Start(){realUI(slxTop("Parcours d’entraînement","slxTraining()","Entraînement")+'<form class="info" onsubmit="sl22Begin(event)"><div class="field"><label>Nom du parcours</label><input name="course" required maxlength="150"></div><div class="field"><label>Date</label><input name="date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>Nombre de trous</label><select name="count"><option value="9">9 trous</option><option value="18">18 trous</option></select></div><button class="primary" type="submit">Suivant</button></form>'+slRoundRecapHTML(sl22Rounds(),true))}
 function sl22Begin(e){e.preventDefault();const f=e.target;sl22Draft={id:slxId(),course:f.elements.course.value.trim(),date:f.elements.date.value,holeCount:Number(f.elements.count.value),holes:[]};sl22Hole(0)}
 function sl22Hole(i){if(!sl22Draft)return sl22Start();const h=sl22Draft.holes[i]||{};realUI(slxTop("Trou "+(i+1)+" / "+sl22Draft.holeCount,"sl22Prev("+i+")","Retour")+'<form class="info" onsubmit="sl22Next(event,'+i+')"><div class="field"><label>Par du trou</label><select name="par">'+[3,4,5].map(p=>'<option value="'+p+'" '+(h.par===p?'selected':'')+'>Par '+p+'</option>').join("")+'</select></div><div class="field"><label>Nombre de coups</label><input type="number" name="score" min="1" max="30" required value="'+safe(String(h.score||""))+'"></div><div class="field"><label>Putts (facultatif)</label><input type="number" name="putts" min="0" max="30" value="'+safe(String(h.putts??""))+'"></div><button class="primary" type="submit">'+(i+1===sl22Draft.holeCount?'Enregistrer':'Suivant')+'</button></form>')}
 function sl22Prev(i){if(i>0)sl22Hole(i-1);else sl22Start()}
@@ -644,7 +644,8 @@ const slVirtualRecapMetrics=[
  ["Attaques de green",r=>slxNum(r.stats?.girPct),true],
  ["Scrambling",r=>slxNum(r.stats?.scramblingPct),true]
 ];
-function slVirtualRecapHTML(rounds){
+function slRoundRecapHTML(rounds,training=false){
+ const metrics=training?slVirtualRecapMetrics.slice(0,1):slVirtualRecapMetrics;
  const formats=[{size:18,color:"#fff"},{size:9,color:"#e3b34a"}].map(f=>({...f,cards:rounds.filter(r=>Number(r.holeCount)===f.size)}));
  const mean=values=>values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
  const display=(value,pct)=>{
@@ -653,16 +654,16 @@ function slVirtualRecapHTML(rounds){
   return pct?slPracticeNumber.format(n)+" %":(n>0?"+":n<0?"−":"")+slPracticeNumber.format(Math.abs(n));
  };
  const col=f=>'text-align:right;color:'+f.color+';padding:6px 4px;white-space:nowrap';
- return '<div class="info" id="slVirtualRecap"><h3>Récap des parcours</h3>'+
+ return '<div class="info" id="'+(training?"slTrainingRecap":"slVirtualRecap")+'"><h3>'+(training?"Récap des parcours d’entraînement":"Récap des parcours")+'</h3>'+
  '<div style="overflow-x:auto"><table style="width:100%;font-size:.875rem;border-collapse:collapse;font-variant-numeric:tabular-nums"><thead><tr><th scope="col" style="text-align:left">Statistique</th>'+
  formats.map(f=>'<th scope="col" style="'+col(f)+'">'+f.size+' trous<small style="display:block;font-weight:400">'+f.cards.length+' partie'+(f.cards.length>1?'s':'')+'</small></th>').join("")+
- '</tr></thead><tbody>'+slVirtualRecapMetrics.map(([label,read,pct],i)=>'<tr><th scope="row" style="text-align:left;padding-block:6px">'+label+(i===0?'<small class="muted" style="display:block">Par rapport au par</small>':i===2?'<small class="muted" style="display:block">Greens en régulation</small>':'')+'</th>'+
+ '</tr></thead><tbody>'+metrics.map(([label,read,pct],i)=>'<tr><th scope="row" style="text-align:left;padding-block:6px">'+label+(i===0?'<small class="muted" style="display:block">Par rapport au par</small>':i===2?'<small class="muted" style="display:block">Greens en régulation</small>':'')+'</th>'+
  formats.map(f=>{const values=f.cards.map(read).filter(v=>Number.isFinite(v)&&(!pct||(v>=0&&v<=100)));return '<td data-round-format="'+f.size+'" style="'+col(f)+'" title="'+values.length+' carte(s) renseignée(s)">'+display(mean(values),pct)+'</td>'}).join("")+
  '</tr>').join("")+'</tbody></table></div><p class="muted">Moyennes des cartes renseignées, séparées par format. Un tiret indique une donnée manquante.</p></div>';
 }
 function slVirtualHome(){
  const rounds=slVirtualData();
- realUI(slxTop('Parcours virtuels','slTrackmanHome()','TrackMan')+slVirtualRecapHTML(rounds)+'<div class="info"><h3>Importer un 18 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,18)"></div><div class="info"><h3>Importer un 9 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,9)"></div><h2>Mes parcours par mois</h2>'+sl23Folders(rounds,'virtual')+'<div class="info"><button class="secondary" onclick="sl23ResetVirtual()">Supprimer les parcours virtuels enregistrés</button><p class="muted">Supprime uniquement les parcours virtuels et leurs statistiques. Les séances Practice restent intactes.</p></div>');
+ realUI(slxTop('Parcours virtuels','slTrackmanHome()','TrackMan')+slRoundRecapHTML(rounds)+'<div class="info"><h3>Importer un 18 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,18)"></div><div class="info"><h3>Importer un 9 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,9)"></div><h2>Mes parcours par mois</h2>'+sl23Folders(rounds,'virtual')+'<div class="info"><button class="secondary" onclick="sl23ResetVirtual()">Supprimer les parcours virtuels enregistrés</button><p class="muted">Supprime uniquement les parcours virtuels et leurs statistiques. Les séances Practice restent intactes.</p></div>');
  setActiveTab('progression');
 }
 function sl23VirtualImport(input,format){
