@@ -3316,7 +3316,7 @@ function slVirtualFingerprint(r){
 }
 function slTrackmanHome(){
  const count=slVirtualData().length;
- realUI('<div class="slPageTop"><button class="slBack" onclick="slHome()">‹ Accueil</button><span class="slEyebrow">ENTRAÎNEMENT VIRTUEL</span><h1>TrackMan</h1><p>Deux espaces indépendants pour tes données TrackMan.</p></div><div class="slTiles">'+
+ realUI('<div class="slPageTop"><button class="slBack" onclick="slxTraining()">‹ Entraînement</button><span class="slEyebrow">ENTRAÎNEMENT VIRTUEL</span><h1>TrackMan</h1><p>Deux espaces indépendants pour tes données TrackMan.</p></div><div class="slTiles">'+
  slCard('◎','Practice','Importer une séance TrackMan','slPracticeImportHome()',true)+
  slCard('⛳','Parcours',count+' partie(s) virtuelle(s)','slVirtualHome()',true)+
  '</div>');
@@ -3732,7 +3732,7 @@ function ptStats(){
  '<p class="muted">Statistiques fondées uniquement sur les coups enregistrés, sans valeurs de démonstration ni index putting estimé.</p>');
 }
 
-</script><script src="swiinglab-extensions.js?v=20261115-stats-dates-v23"></script>
+</script><script src="swiinglab-extensions.js?v=20261212-menus-v23"></script>
 
 <script>
 /* Format d'affichage global ; les dates stockées et les champs date restent ISO. */

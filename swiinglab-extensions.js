@@ -11,14 +11,14 @@ const slxDate=x=>{if(!x)return "—";const m=String(x).match(/^(\d{4})-(\d{2})-(
 const slxEmpty='<p class="muted">Aucune donnée enregistrée pour le moment.</p>';
 function slxNav(title,back,items){realUI(slxTop(title,back)+slxMenu(items));setActiveTab("accueil")}
 slHome=function(){
- const year=new Date().getFullYear(),goals=slxRead("swiinglab_goals_v1",[]).filter(g=>g.year===year).slice(0,3);
  realUI('<section class="slWelcome"><span class="slEyebrow">SWIINGLAB · MON ESPACE GOLF</span><div class="slWelcomeHead"><span class="slWelcomeLogo"></span><span><h1>Bienvenue sur le green.</h1><p>Ton golf, tes progrès, à ton rythme.</p></span></div></section>'+
- (goals.length?'<div class="info"><h3>Mes objectifs '+year+'</h3>'+goals.map(g=>slxProgressLine(g)).join('')+'</div>':'')+
- slxMenu([['◎','Entraînement','TrackMan · Putt Tracker','slxTraining()',true],['▣','Compétition','Carnet · Évolution de l’index','slxCompetition()',true],['▥','Centre de données','Statistiques · Objectifs · Records','slxData()',true],['◉','Mon sac','Clubs · Distances · Entretien','slxBagHome()',true],['⛳','Mes parcours','Carnet des golfs joués','slxCourses()',true],['◯','Mon profil','Profil · Imports · Sauvegarde','profile()',true]]));
+ slxMenu([
+  ['◎','Entraînement','Putt Tracker · TrackMan · Parcours','slxTraining()',true],
+  ['▣','Compétition','Carnet · Évolution de l’index','slxCompetition()',true],
+  ['◯','Mon profil','Profil · Imports · Sauvegarde','profile()',true]
+ ]));
  setActiveTab("accueil");
- slxWrappedCheck();
 };
-function slxTraining(){slxNav("Entraînement","slHome()",[['◉','TrackMan','Practice · Parcours','slTrackmanHome()',true],['◎','Putt Tracker','Centre d’entraînement putting','puttTrackerHome()',true],['▤','Mes séances','Entraînements enregistrés','slxTrainingHistory()',true]])}
 function slxTrainingHistory(){
  const h=loadHistory(),pt=ptSessions();
  realUI(slxTop("Historique des séances","slxTraining()","Entraînement")+
@@ -138,7 +138,12 @@ function slxRecords(){
  '');
 }
 function slxRecordAdd(){const name=prompt("Exploit personnel (eagle, trou en un…)");if(!name||!name.trim())return;const a=slxRead("swiinglab_records_v1",[]);a.push({id:slxId(),name:name.trim(),date:new Date().toISOString().slice(0,10)});slxWrite("swiinglab_records_v1",a);slxRecords()}
-function slxBagHome(){slxNav("Mon sac","slHome()",[['◉','Mes clubs','Fiches individuelles et carry','slxClubs()',true],['▥','Mes distances','Mémo du carry en mètres','slxDistances()',true],['▤','Carnet d’entretien','Interventions et réglages','slxMaintenance()',true]])}
+function slxBagHome(){
+ slxNav("Mon sac","profile()",[
+  ['◉','Mes clubs','Fiches individuelles et carry','slxClubs()',true],
+  ['▥','Mes distances','Mémo du carry en mètres','slxDistances()',true]
+ ]);
+}
 const slxClubsGet=()=>{
  const existing=slxRead("swiinglab_clubs_v1",[]);
  if(Array.isArray(existing)&&existing.length)return existing;
@@ -172,11 +177,21 @@ function slxClubSave(ev,id){
  if(slxWrite("swiinglab_clubs_v1",a)){const bag=loadBag(),c=d.type;if(!bag[c])bag[c]={};bag[c].checked=true;bag[c].distance=d.carry===""?"":Number(d.carry);bag[c].basis="Carry";saveBag(bag);slxClubs()}
 }
 function slxClubDelete(id){if(!confirm("Supprimer cette fiche ?"))return;slxWrite("swiinglab_clubs_v1",slxClubsGet().filter(x=>x.id!==id));slxClubs()}
+// Carries de référence fournis par Steven. Ils ne sont ni éditables ni écrasés par les imports.
+const slxPartialWedgeCarry={
+ "60°":{threeQuarter:null,half:null},
+ "54°":{threeQuarter:null,half:null},
+ "50°":{threeQuarter:null,half:null}
+};
 function slxDistances(){
  const a=slxClubsGet();
+ const carry=value=>{const n=slxNum(value);return n===null?"—":safe(String(n).replace(".",","))+" m"};
+ const wedges=Object.entries(slxPartialWedgeCarry).map(([club,ref])=>'<tr><th scope="row">'+club+'</th><td>'+carry(a.find(x=>x.type===club)?.carry)+'</td><td>'+carry(ref.threeQuarter)+'</td><td>'+carry(ref.half)+'</td></tr>').join('');
  realUI(slxTop("Mes distances","slxBagHome()","Mon sac")+'<div class="info"><h3>Mémo Carry</h3>'+
  (a.length?'<table style="width:100%"><thead><tr><th>Club</th><th>Carry</th></tr></thead><tbody>'+a.map(x=>'<tr><td>'+safe(x.type)+'</td><td style="text-align:right">'+safe(x.carry||"—")+' m</td></tr>').join('')+'</tbody></table>':slxEmpty)+
- '<p class="muted">Pour modifier une valeur, ouvre la fiche du club dans « Mes clubs ».</p></div>');
+ '<p class="muted">Pour modifier la distance plein swing, ouvre la fiche du club dans « Mes clubs ».</p></div>'+
+ '<div class="info" style="overflow-x:auto"><h3>Wedges : distances de référence</h3><table style="width:100%"><thead><tr><th scope="col">Club</th><th scope="col">Plein swing</th><th scope="col">¾ swing</th><th scope="col">½ swing</th></tr></thead><tbody>'+wedges+'</tbody></table>'+
+ '<p class="muted">Carry en mètres. Les références en ¾ et ½ swing sont en lecture seule. Un tiret indique une valeur non renseignée.</p></div>');
 }
 const slxMaintGet=()=>slxRead("swiinglab_maintenance_v1",[]);
 function slxMaintenance(){
@@ -201,7 +216,21 @@ function slxCourseAdd(){const name=prompt("Nom du golf joué");if(!name||!name.t
 function slxCourseView(name){const x=slxRead("swiinglab_courses_meta_v1",{}),m=x[name]||{};
  realUI(slxTop(name,"slxCourses()","Mes parcours")+'<div class="info"><div class="field"><label>Pays / localisation</label><input id="slxCourseCountry" value="'+safe(m.country||"")+'"></div><div class="field"><label>Note personnelle sur 10</label><input id="slxCourseRating" type="number" min="0" max="10" value="'+safe(m.rating||"")+'"></div><div class="field"><label>Commentaires</label><textarea id="slxCourseNotes">'+safe(m.notes||"")+'</textarea></div><button class="primary" onclick="slxCourseSave(decodeURIComponent(\''+slxSafeURIComponent(name)+'\'))">Enregistrer</button></div>')}
 function slxCourseSave(name){const d=slxRead("swiinglab_courses_meta_v1",{});d[name]={country:document.getElementById("slxCourseCountry").value,rating:document.getElementById("slxCourseRating").value,notes:document.getElementById("slxCourseNotes").value};if(slxWrite("swiinglab_courses_meta_v1",d))slxCourses()}
-profile=function(){slxNav("Mon profil","slHome()",[['◯','Profil','Nom et index','slxPlayer()',true],['↥','TrackMan','Importer / exporter JSON','slxImport()',true],['▣','Sauvegarde','Sauvegarde complète et restauration','slxBackup()',true],['◉','Mon passeport golf','Pays et parcours découverts','slxPassport()',true],['★','Mes années golf','Archives Golf Wrapped','slxYears()',true],['◎','Ma collection de balles','Balles logotées et doubles','slxCollection()',true],['↗','Partager','SMS, WhatsApp…','shareApp()',true]]);const el=document.getElementById('screen');if(el)el.insertAdjacentHTML('afterbegin','<p class="muted" style="text-align:center;margin:4px 0 14px">Version '+slxAppVersion+' · '+slxDate(slxAppVersionDate)+'</p>')};
+profile=function(){
+ slxNav("Mon profil","slHome()",[
+  ['◯','Profil','Nom et index','slxPlayer()',true],
+  ['◉','Mon sac','Clubs · Distances','slxBagHome()',true],
+  ['↥','TrackMan','Importer / exporter JSON','slxImport()',true],
+  ['▣','Sauvegarde','Sauvegarde complète et restauration','slxBackup()',true],
+  ['◎','Ma collection de balles','Balles logotées et doubles','slxCollection()',true],
+  ['↗','Partager','SMS, WhatsApp…','shareApp()',true]
+ ]);
+ const el=document.getElementById('screen');
+ if(el){
+  el.insertAdjacentHTML('afterbegin','<p class="muted" style="text-align:center;margin:4px 0 14px">Version '+slxAppVersion+' · '+slxDate(slxAppVersionDate)+'</p>');
+  el.insertAdjacentHTML('beforeend','<p class="muted" id="shareNote" role="status"></p>');
+ }
+};
 function slxPlayer(){const p=loadProfile();
  realUI(slxTop("Profil du joueur","profile()","Mon profil")+'<p class="muted">SwiingLab · '+slxAppVersion+' · Mise à jour du '+slxAppVersionDate+'</p>'+'<form class="info" onsubmit="slxSavePlayer(event)"><div class="field"><label>Nom</label><input name="name" value="'+safe(p.name||"")+'"></div><div class="field"><label>Index de golf</label><input name="index" value="'+safe(p.index||"")+'"></div><button class="primary" type="submit">Sauvegarder</button></form>');
 }
@@ -398,8 +427,8 @@ slxWrappedCheck=function(){
 };
 
 /* SwiingLab V1.0.0 — 12/11/2026. Catalogue de départ : n'écrase jamais la collection locale existante. */
-const slxAppVersion="V2.1";
-const slxAppVersionDate="15/11/2026";
+const slxAppVersion="V2.3";
+const slxAppVersionDate="2026-12-12";
 const slxInitialBalls=[["Bassin Bleu Golf — La Réunion",1],["Bussy-Saint-Georges",3],["Castillo de Gorraiz Golf Club",0],["Dinard Golf",0],["Disneyland Paris — édition 1",0],["Disneyland Paris — édition 2",0],["Domont Montmorency",0],["Eurodisney",0],["Golf de Disneyland",0],["Golf de Saint-Cast — Centenaire",0],["Golf de Saint-Cast — Classique",0],["Golf de Sainte-Maxime",0],["Golf de Seignosse",0],["Golf de Saly",0],["Golf des Gets",0],["Golf du Gouverneur",0],["Golf du Pic Saint-Loup",0],["Golf de Villacoublay",0],["Golf Club de Hossegor La Ferrière",0],["Golf Club Lyon-Salvagny",0],["Golf de Saint-Donat",0],["Hua Hin Golf Club",2],["Koh Samui Golf Club",2],["Les Ormes Golf & Resort",0],["Loch Palm Golf Club",2],["Malaisie",2],["Niagara Falls",0],["Old Course Cannes Golf Links — blanc",0],["Old Course Cannes Golf Links — orange",0],["Old Course Cannes Golf Links — rose",0],["Old Course Cannes Golf Links — rouge",0],["Old Course Cannes Golf Links — vert",0],["Oliva Nova Golf Club",1],["Pérou",0],["PGA Riviera Maya",0],["Red Mountain Golf Club",2],["Ryder Cup 2023 — Marco Simone",0],["Saint Andrews",0],["Saint-Malo Golf Resort",0],["Southwood G.C.",0],["TaylorMade TP5 — Halloween",0],["TaylorMade TP5 — Piment",0],["TaylorMade TP5 — Cornichon",0],["TaylorMade TP5 — Tacos",0],["TaylorMade TP5 — Dés de casino",0],["TaylorMade TP5 — Fléchettes",0],["TaylorMade TP5 — Pêches",0],["TaylorMade TP5 — Tête de dragon",0]];
 function slxSeedBalls(){
  const key="swiinglab_ball_collection_v1",stored=localStorage.getItem(key);
@@ -483,14 +512,20 @@ function sl22Practice(){
  const cells=types.map(type=>{const a=shots.filter(x=>normalize(x.club)===type),avg=key=>{const n=a.map(x=>slxNum(x.metrics?.[key]??x[key])).filter(x=>x!==null);return n.length?sl22Mean(n):'—'};return '<tr><td>'+safe(type)+'</td><td>'+avg('carry')+'</td><td>'+avg('total')+'</td></tr>'}).join('');
  realUI(slxTop("Practice","slxStats()","Mes statistiques")+sl22Grid([['Séances TrackMan',sessions.length],['Coups enregistrés',shots.length]])+'<p class="muted">Moyennes des coups TrackMan importés, recalculées automatiquement. Distances en mètres.</p><div class="info" style="overflow-x:auto"><table style="width:100%"><thead><tr><th>Club</th><th>Carry (m)</th><th>Total (m)</th></tr></thead><tbody>'+cells+'</tbody></table></div>');
 }
-function sl22Real(){const a=sl22Rounds(),scores=a.map(r=>r.holes.reduce((n,h)=>n+Number(h.score),0)),putts=a.filter(r=>r.holes.every(h=>h.putts!==null)).map(r=>r.holes.reduce((n,h)=>n+Number(h.putts),0));realUI(slxTop("Parcours réel","slxStats()","Mes statistiques")+sl22Grid([['Nombre de parcours',a.length],['Score moyen',sl22Mean(scores)],...sl22Pars(a),['Putts moyens par partie',sl22Mean(putts)]])+'<h2>Parcours enregistrés</h2>'+(a.length?a.slice().reverse().map(r=>'<div class="histItem"><b>'+safe(r.course)+'</b><span>'+safe(slxDate(r.date))+' · '+r.holeCount+' trous · '+r.holes.reduce((n,h)=>n+Number(h.score),0)+' coups</span></div>').join(""):slxEmpty))}
-function slxTraining(){slxNav("Entraînement","slHome()",[['◉','TrackMan','Practice · Parcours','slTrackmanHome()',true],['⛳','Parcours d’entraînement','Saisir une carte de 9 ou 18 trous','sl22Start()',true],['◎','Putt Tracker','Centre d’entraînement putting','puttTrackerHome()',true],['▤','Mes séances','Entraînements enregistrés','slxTrainingHistory()',true]])}
+function sl22Real(fromTraining=false){const a=sl22Rounds(),scores=a.map(r=>r.holes.reduce((n,h)=>n+Number(h.score),0)),putts=a.filter(r=>r.holes.every(h=>h.putts!==null)).map(r=>r.holes.reduce((n,h)=>n+Number(h.putts),0));realUI(slxTop("Parcours réel",fromTraining?"slxTraining()":"slxStats()",fromTraining?"Entraînement":"Mes statistiques")+sl22Grid([['Nombre de parcours',a.length],['Score moyen',sl22Mean(scores)],...sl22Pars(a),['Putts moyens par partie',sl22Mean(putts)]])+'<h2>Parcours enregistrés</h2>'+(a.length?a.slice().reverse().map(r=>'<div class="histItem"><b>'+safe(r.course)+'</b><span>'+safe(slxDate(r.date))+' · '+r.holeCount+' trous · '+r.holes.reduce((n,h)=>n+Number(h.score),0)+' coups</span></div>').join(""):slxEmpty))}
+function slxTraining(){
+ slxNav("Entraînement","slHome()",[
+  ['◎','Putt Tracker','Centre d’entraînement putting','puttTrackerHome()',true],
+  ['◉','TrackMan','Practice · Parcours','slTrackmanHome()',true],
+  ['⛳','Parcours d’entraînement','Saisir une carte de 9 ou 18 trous','sl22Start()',true]
+ ]);
+}
 let sl22Draft=null;
 function sl22Start(){realUI(slxTop("Parcours d’entraînement","slxTraining()","Entraînement")+'<form class="info" onsubmit="sl22Begin(event)"><div class="field"><label>Nom du parcours</label><input name="course" required maxlength="150"></div><div class="field"><label>Date</label><input name="date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>Nombre de trous</label><select name="count"><option value="9">9 trous</option><option value="18">18 trous</option></select></div><button class="primary" type="submit">Suivant</button></form>')}
 function sl22Begin(e){e.preventDefault();const f=e.target;sl22Draft={id:slxId(),course:f.elements.course.value.trim(),date:f.elements.date.value,holeCount:Number(f.elements.count.value),holes:[]};sl22Hole(0)}
 function sl22Hole(i){if(!sl22Draft)return sl22Start();const h=sl22Draft.holes[i]||{};realUI(slxTop("Trou "+(i+1)+" / "+sl22Draft.holeCount,"sl22Prev("+i+")","Retour")+'<form class="info" onsubmit="sl22Next(event,'+i+')"><div class="field"><label>Par du trou</label><select name="par">'+[3,4,5].map(p=>'<option value="'+p+'" '+(h.par===p?'selected':'')+'>Par '+p+'</option>').join("")+'</select></div><div class="field"><label>Nombre de coups</label><input type="number" name="score" min="1" max="30" required value="'+safe(String(h.score||""))+'"></div><div class="field"><label>Putts (facultatif)</label><input type="number" name="putts" min="0" max="30" value="'+safe(String(h.putts??""))+'"></div><button class="primary" type="submit">'+(i+1===sl22Draft.holeCount?'Enregistrer':'Suivant')+'</button></form>')}
 function sl22Prev(i){if(i>0)sl22Hole(i-1);else sl22Start()}
-function sl22Next(e,i){e.preventDefault();const f=e.target,score=Number(f.elements.score.value),putt=f.elements.putts.value===''?null:Number(f.elements.putts.value);if(!Number.isInteger(score)||score<1||score>30||putt!==null&&(!Number.isInteger(putt)||putt<0||putt>score)){alert("Vérifie le nombre de coups et de putts.");return}sl22Draft.holes[i]={number:i+1,par:Number(f.elements.par.value),score,putts:putt};if(i+1<sl22Draft.holeCount)return sl22Hole(i+1);const a=sl22Rounds();a.push(sl22Draft);if(slxWrite(sl22Key,a)){sl22Draft=null;sl22Real()}}
+function sl22Next(e,i){e.preventDefault();const f=e.target,score=Number(f.elements.score.value),putt=f.elements.putts.value===''?null:Number(f.elements.putts.value);if(!Number.isInteger(score)||score<1||score>30||putt!==null&&(!Number.isInteger(putt)||putt<0||putt>score)){alert("Vérifie le nombre de coups et de putts.");return}sl22Draft.holes[i]={number:i+1,par:Number(f.elements.par.value),score,putts:putt};if(i+1<sl22Draft.holeCount)return sl22Hole(i+1);const a=sl22Rounds();a.push(sl22Draft);if(slxWrite(sl22Key,a)){sl22Draft=null;sl22Real(true)}}
 
 /* V2.2 TrackMan archives, format-specific score chart, and safe reset. */
 const sl23Fmt=r=>Number(r.holeCount)===9?9:18;
