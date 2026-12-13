@@ -618,7 +618,9 @@ function slPracticeRecapHTML(sessions){
 }
 function slPracticeImportFields(fromPractice){
  const change=fromPractice?'slPracticeImportFile(this,true)':'slPracticeImportFile(this,false)';
- return '<input type="file" accept=".json,application/json" onchange="'+change+'">';
+ // Android may label downloaded JSON files as a generic document. Validate
+ // the contents with tmImport instead of blocking them in the file picker.
+ return '<input type="file" onchange="'+change+'">';
 }
 function slPracticeImportFile(input,fromPractice){
  tmImport(input,{practiceRecap:true,onDone:fromPractice?slPracticeImportHome:slxImport});
