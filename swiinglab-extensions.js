@@ -616,11 +616,13 @@ function slPracticeRecapHTML(sessions){
  }).join('')+'</tbody></table></div>')+
  '<p class="muted">Les nouveaux imports alimentent ce récap. Les anciennes séances restent dans l’historique. L’écart compare le carry moyen à ta référence. Le pourcentage ne compte que les balles avec une distance au drapeau. Pour les wedges 50°, 54° et 60°, les coups sont classés seulement si le type de swing est renseigné.</p></div>';
 }
-function slPracticeImportFields(fromPractice){
- const change=fromPractice?'slPracticeImportFile(this,true)':'slPracticeImportFile(this,false)';
- // Android may label downloaded JSON files as a generic document. Validate
- // the contents with tmImport instead of blocking them in the file picker.
+function slTrackmanFileInput(change){
+ // Android can provide downloaded JSON as a generic document. Check the
+ // contents after selection, rather than filtering on extension or MIME.
  return '<input type="file" onchange="'+change+'">';
+}
+function slPracticeImportFields(fromPractice){
+ return slTrackmanFileInput(fromPractice?'slPracticeImportFile(this,true)':'slPracticeImportFile(this,false)');
 }
 function slPracticeImportFile(input,fromPractice){
  tmImport(input,{practiceRecap:true,onDone:fromPractice?slPracticeImportHome:slxImport});
@@ -667,7 +669,7 @@ function slRoundRecapHTML(rounds,training=false){
 }
 function slVirtualHome(){
  const rounds=slVirtualData();
- realUI(slxTop('Parcours virtuels','slTrackmanHome()','TrackMan')+slRoundRecapHTML(rounds)+'<div class="info"><h3>Importer un 18 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,18)"></div><div class="info"><h3>Importer un 9 trous</h3><input type="file" accept=".json,application/json" onchange="sl23VirtualImport(this,9)"></div><h2>Mes parcours par mois</h2>'+sl23Folders(rounds,'virtual')+'<div class="info"><button class="secondary" onclick="sl23ResetVirtual()">Supprimer les parcours virtuels enregistrés</button><p class="muted">Supprime uniquement les parcours virtuels et leurs statistiques. Les séances Practice restent intactes.</p></div>');
+ realUI(slxTop('Parcours virtuels','slTrackmanHome()','TrackMan')+slRoundRecapHTML(rounds)+'<p class="muted">Choisis le fichier JSON téléchargé. Son contenu est vérifié après sélection.</p><div class="info"><h3>Importer un 18 trous</h3>'+slTrackmanFileInput('sl23VirtualImport(this,18)')+'</div><div class="info"><h3>Importer un 9 trous</h3>'+slTrackmanFileInput('sl23VirtualImport(this,9)')+'</div><h2>Mes parcours par mois</h2>'+sl23Folders(rounds,'virtual')+'<div class="info"><button class="secondary" onclick="sl23ResetVirtual()">Supprimer les parcours virtuels enregistrés</button><p class="muted">Supprime uniquement les parcours virtuels et leurs statistiques. Les séances Practice restent intactes.</p></div>');
  setActiveTab('progression');
 }
 function sl23VirtualImport(input,format){
