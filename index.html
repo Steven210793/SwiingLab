@@ -13,10 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SwiingLab">
-<meta name="theme-color" content="#080808">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;650;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#08150f">
+<link rel="preload" href="fonts/playfair-display-regular.ttf" as="font" type="font/ttf" crossorigin>
 
 <style>
 *{box-sizing:border-box}
@@ -28,9 +26,9 @@
   --glass-2:rgba(255,255,255,0.02);
   --border:rgba(255,255,255,0.09);
   --border-soft:rgba(255,255,255,0.055);
-  --gold:#e3b34a;
-  --gold-light:#f3d98b;
-  --gold-dark:#b8892f;
+  --gold:#b9a170;
+  --gold-light:#dfd0af;
+  --gold-dark:#9a8058;
   --text:#f2e9d8;
   --muted:#a49a89;
   --ok:#4cb07e;
@@ -58,9 +56,9 @@
   --glass-2:rgba(255,255,255,0.02);
   --border:rgba(255,255,255,0.09);
   --border-soft:rgba(255,255,255,0.055);
-  --gold:#e3b34a;
-  --gold-light:#f3d98b;
-  --gold-dark:#b8892f;
+  --gold:#b9a170;
+  --gold-light:#dfd0af;
+  --gold-dark:#9a8058;
   --text:#f2e9d8;
   --muted:#a49a89;
   --ok:#4cb07e;
@@ -331,7 +329,7 @@ body{
   padding:15px;
   border-radius:15px;
   font-size:16px;
-  box-shadow:0 10px 26px rgba(227,179,74,0.22), inset 0 1px 0 rgba(255,255,255,0.35);
+  box-shadow:0 10px 26px rgba(185,161,112,0.22), inset 0 1px 0 rgba(255,255,255,0.35);
   letter-spacing:0.01em
 }
 
@@ -490,8 +488,8 @@ body{
 }
 
 .distPicker button.sel{
-  background:rgba(227,179,74,0.14);
-  border-color:rgba(227,179,74,0.55);
+  background:rgba(185,161,112,0.14);
+  border-color:rgba(185,161,112,0.55);
   color:var(--gold-light)
 }
 
@@ -513,15 +511,15 @@ body{
 }
 
 .levelChip.cur{
-  background:rgba(227,179,74,0.16);
-  border-color:rgba(227,179,74,0.6);
+  background:rgba(185,161,112,0.16);
+  border-color:rgba(185,161,112,0.6);
   color:var(--gold-light);
   font-weight:750
 }
 
 .levelChip.done{
   color:var(--gold);
-  border-color:rgba(227,179,74,0.25)
+  border-color:rgba(185,161,112,0.25)
 }
 
 .clubSelect{
@@ -537,8 +535,8 @@ body{
 
 .effectBadge{
   display:inline-block;
-  background:rgba(227,179,74,0.14);
-  border:1px solid rgba(227,179,74,0.55);
+  background:rgba(185,161,112,0.14);
+  border:1px solid rgba(185,161,112,0.55);
   border-radius:99px;
   padding:9px 20px;
   font-size:17px;
@@ -599,8 +597,8 @@ body{
 .nav button .navIcon{display:block;font-size:23px;line-height:1.2;margin-bottom:4px;font-weight:500}
 .nav button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:57px;font-size:11px;padding:6px 2px}
 .nav button.active{
-  background:rgba(227,179,74,0.14);
-  border-color:rgba(227,179,74,0.4);
+  background:rgba(185,161,112,0.14);
+  border-color:rgba(185,161,112,0.4);
   color:var(--gold-light);
   font-weight:750
 }
@@ -640,8 +638,8 @@ svg{
 }
 
 .switch.on{
-  background:rgba(227,179,74,0.22);
-  border-color:rgba(227,179,74,0.55)
+  background:rgba(185,161,112,0.22);
+  border-color:rgba(185,161,112,0.55)
 }
 
 .switch.on i{
@@ -741,10 +739,10 @@ svg{
 }
 
 
-.missGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;max-width:440px;margin:24px auto;background:linear-gradient(135deg,#243b21,#36562a);border:1px solid #a9b49b;border-radius:10px;overflow:hidden}.missGrid button,.missTarget{min-height:100px;padding:12px 6px;border:1px solid #a9b49b;color:#fff;background:transparent;font-size:14px}.missTarget{display:flex;align-items:center;justify-content:center;text-align:center;background:#e3b34a33}.wedgeDistances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wedgeDistances input{width:100%;min-width:0}.wedgeDistances label{font-size:12px}.historyButton{width:100%;text-align:left;color:inherit;font:inherit;background:transparent;cursor:pointer}.secondary{padding:12px 16px;border:1px solid var(--border,#777);border-radius:9px;background:transparent;color:inherit;min-height:44px}button:disabled{opacity:.45} @media(max-width:360px){.wedgeDistances{grid-template-columns:1fr}}
+.missGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;max-width:440px;margin:24px auto;background:linear-gradient(135deg,#243b21,#36562a);border:1px solid #a9b49b;border-radius:10px;overflow:hidden}.missGrid button,.missTarget{min-height:100px;padding:12px 6px;border:1px solid #a9b49b;color:#fff;background:transparent;font-size:14px}.missTarget{display:flex;align-items:center;justify-content:center;text-align:center;background:#b9a17033}.wedgeDistances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wedgeDistances input{width:100%;min-width:0}.wedgeDistances label{font-size:12px}.historyButton{width:100%;text-align:left;color:inherit;font:inherit;background:transparent;cursor:pointer}.secondary{padding:12px 16px;border:1px solid var(--border,#777);border-radius:9px;background:transparent;color:inherit;min-height:44px}button:disabled{opacity:.45} @media(max-width:360px){.wedgeDistances{grid-template-columns:1fr}}
 
 /* SwiingLab V12: TrackMan and profile refinements */
-.v12-badge{font:700 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.06em;color:var(--gold);border:1px solid rgba(227,179,74,.35);background:rgba(227,179,74,.08);padding:6px 8px;border-radius:20px}
+.v12-badge{font:700 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.06em;color:var(--gold);border:1px solid rgba(185,161,112,.35);background:rgba(185,161,112,.08);padding:6px 8px;border-radius:20px}
 .tm-session{padding:14px 0;border-bottom:1px solid var(--border-soft)}
 .tm-session:last-child{border-bottom:0}
 .tm-session-title{font-weight:700;margin-bottom:5px}
@@ -767,7 +765,7 @@ svg{
 .slPageTop{padding:4px 0 19px}.slPageTop h1{margin:15px 0 8px}.slBack{background:transparent;border:0;padding:0 0 18px;color:var(--gold-light);font-size:13px;display:block;text-align:left}.slNotice{padding:15px;border:1px solid var(--border);border-radius:18px;margin-bottom:16px}.slNoticeButtons{display:flex;gap:10px;margin-top:12px}.slNoticeButtons button{flex:1}
 @media(max-width:350px){.slTiles{gap:9px}.slTile{padding:14px 10px}.slTileCopy strong{font-size:13px}.slWelcome{padding:22px 16px}.slWelcomeLogo{width:50px;height:50px}}
 </style>
-<link rel="stylesheet" href="swiinglab-redesign.css?v=20261226-fix1">
+<link rel="stylesheet" href="swiinglab-redesign.css?v=20261226-clubhouse">
 </head>
 
 <body>
@@ -1158,7 +1156,7 @@ const S=document.getElementById('screen');
 // ===================== FLÈCHE DE DISTANCE (SVG) =====================
 
 function dArrow(x1,y1,x2,y2,color){
-color=color||'#e3b34a';
+color=color||'#b9a170';
 let dx=x2-x1,dy=y2-y1;
 let len=Math.sqrt(dx*dx+dy*dy)||1;
 let ux=dx/len,uy=dy/len;
@@ -1181,9 +1179,9 @@ return `
 <svg viewBox="0 0 200 110">
 <rect width="200" height="110" rx="12" fill="#0a0908"/>
 <circle cx="100" cy="52" r="30" fill="none" stroke="#8c8172" stroke-width="1.3" stroke-dasharray="3 4"/>
-<circle cx="100" cy="52" r="7" fill="#171310" stroke="#e3b34a" stroke-width="1.4"/>
-<circle cx="100" cy="52" r="2.5" fill="#f3d98b"/>
-${dArrow(100,52,100,22,'#e3b34a')}
+<circle cx="100" cy="52" r="7" fill="#171310" stroke="#b9a170" stroke-width="1.4"/>
+<circle cx="100" cy="52" r="2.5" fill="#dfd0af"/>
+${dArrow(100,52,100,22,'#b9a170')}
 <text x="112" y="35" font-size="9" fill="#d8cdb8">zone 3 m</text>
 <text x="100" y="100" text-anchor="middle" font-size="9" fill="#8c8172">distance de jeu : ${dist} m</text>
 </svg>`;
@@ -1195,7 +1193,7 @@ return `
 <rect width="200" height="110" rx="12" fill="#0a0908"/>
 <rect x="68" y="66" width="64" height="15" rx="3" fill="#3a332a" stroke="#8c8172" stroke-width="1"/>
 <circle cx="100" cy="58" r="4" fill="#f4efe4"/>
-${dArrow(100,58,100,30,'#e3b34a')}
+${dArrow(100,58,100,30,'#b9a170')}
 <text x="112" y="42" font-size="8" fill="#d8cdb8">cible</text>
 <text x="100" y="98" text-anchor="middle" font-size="8" fill="#8c8172">serviette · 5 cm derrière la balle</text>
 </svg>`;
@@ -1204,15 +1202,15 @@ ${dArrow(100,58,100,30,'#e3b34a')}
 function diagramTrajUnique(choice){
 choice=choice||'Moyenne';
 let cfg={
-'Basse':{y:74,color:'#e3b34a'},
+'Basse':{y:74,color:'#b9a170'},
 'Moyenne':{y:52,color:'#8ebca4'},
 'Haute':{y:32,color:'#7fa3c9'}
 }[choice];
 return `
 <svg viewBox="0 0 200 110">
 <rect width="200" height="110" rx="12" fill="#0a0908"/>
-<circle cx="100" cy="18" r="8" fill="#171310" stroke="#e3b34a" stroke-width="1.4"/>
-<circle cx="100" cy="18" r="2.5" fill="#f3d98b"/>
+<circle cx="100" cy="18" r="8" fill="#171310" stroke="#b9a170" stroke-width="1.4"/>
+<circle cx="100" cy="18" r="2.5" fill="#dfd0af"/>
 <circle cx="100" cy="96" r="4" fill="#f4efe4"/>
 <line x1="66" y1="${cfg.y}" x2="134" y2="${cfg.y}" stroke="${cfg.color}" stroke-width="2.2" stroke-dasharray="4 4"/>
 <text x="100" y="108" text-anchor="middle" font-size="9" fill="${cfg.color}">trajectoire ${choice.toLowerCase()}</text>
@@ -1229,7 +1227,7 @@ ${fanBackground()}
 }
 
 function fanBackground(){
-return `<path d="M48.6 38.7 A80 80 0 0 1 151.4 38.7" stroke="#e3b34a" stroke-width="1" fill="none" opacity="0.55"/><path d="M58.8 51.0 A64 64 0 0 1 141.2 51.0" stroke="#e3b34a" stroke-width="0.8" fill="none" opacity="0.32"/><path d="M69.1 63.2 A48 48 0 0 1 130.9 63.2" stroke="#e3b34a" stroke-width="0.8" fill="none" opacity="0.32"/><path d="M79.4 75.5 A32 32 0 0 1 120.6 75.5" stroke="#e3b34a" stroke-width="0.8" fill="none" opacity="0.32"/><path d="M89.7 87.7 A16 16 0 0 1 110.3 87.7" stroke="#e3b34a" stroke-width="0.8" fill="none" opacity="0.32"/><line x1="100" y1="100" x2="48.6" y2="38.7" stroke="#3a332a" stroke-width="1"/><line x1="100" y1="100" x2="151.4" y2="38.7" stroke="#3a332a" stroke-width="1"/><line x1="100" y1="100" x2="100" y2="20" stroke="#8c8172" stroke-width="1" stroke-dasharray="2.5 3" opacity="0.8"/><text x="100" y="84" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">50 m</text><text x="100" y="68" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">100 m</text><text x="100" y="52" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">150 m</text><text x="100" y="36" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">200 m</text><text x="100" y="21" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">250 m</text><path d="M91 104 L87 100 L113 100 L109 104 Z" fill="#171310" stroke="#3a332a" stroke-width="0.6"/><circle cx="100" cy="100" r="3.5" fill="#e3b34a"/>`;
+return `<path d="M48.6 38.7 A80 80 0 0 1 151.4 38.7" stroke="#b9a170" stroke-width="1" fill="none" opacity="0.55"/><path d="M58.8 51.0 A64 64 0 0 1 141.2 51.0" stroke="#b9a170" stroke-width="0.8" fill="none" opacity="0.32"/><path d="M69.1 63.2 A48 48 0 0 1 130.9 63.2" stroke="#b9a170" stroke-width="0.8" fill="none" opacity="0.32"/><path d="M79.4 75.5 A32 32 0 0 1 120.6 75.5" stroke="#b9a170" stroke-width="0.8" fill="none" opacity="0.32"/><path d="M89.7 87.7 A16 16 0 0 1 110.3 87.7" stroke="#b9a170" stroke-width="0.8" fill="none" opacity="0.32"/><line x1="100" y1="100" x2="48.6" y2="38.7" stroke="#3a332a" stroke-width="1"/><line x1="100" y1="100" x2="151.4" y2="38.7" stroke="#3a332a" stroke-width="1"/><line x1="100" y1="100" x2="100" y2="20" stroke="#8c8172" stroke-width="1" stroke-dasharray="2.5 3" opacity="0.8"/><text x="100" y="84" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">50 m</text><text x="100" y="68" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">100 m</text><text x="100" y="52" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">150 m</text><text x="100" y="36" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">200 m</text><text x="100" y="21" text-anchor="middle" font-size="6.5" font-weight="600" fill="#d8cdb8">250 m</text><path d="M91 104 L87 100 L113 100 L109 104 Z" fill="#171310" stroke="#3a332a" stroke-width="0.6"/><circle cx="100" cy="100" r="3.5" fill="#b9a170"/>`;
 }
 
 function flag(cx,cy){
@@ -1245,8 +1243,8 @@ return `
 ${fanBackground()}
 <line x1="100" y1="100" x2="${100-hw}" y2="20" stroke="#f2e9d8" stroke-width="1.4"/>
 <line x1="100" y1="100" x2="${100+hw}" y2="20" stroke="#f2e9d8" stroke-width="1.4"/>
-${dArrow(100-hw,28,100+hw,28,'#e3b34a')}
-<text x="100" y="33" text-anchor="middle" font-size="8" fill="#f3d98b">${width} m</text>
+${dArrow(100-hw,28,100+hw,28,'#b9a170')}
+<text x="100" y="33" text-anchor="middle" font-size="8" fill="#dfd0af">${width} m</text>
 </svg>`;
 }
 
@@ -1321,10 +1319,10 @@ return `<circle cx="100" cy="${y}" r="4" fill="#f4efe4"/><text x="114" y="${y+3}
 return `
 <svg viewBox="0 0 200 110">
 <rect width="200" height="110" rx="12" fill="#0a0908"/>
-<circle cx="100" cy="${holeY}" r="8" fill="#171310" stroke="#e3b34a" stroke-width="1.4"/>
-<circle cx="100" cy="${holeY}" r="2.5" fill="#f3d98b"/>
-<line x1="87" y1="${holeY+7}" x2="87" y2="${holeY+21}" stroke="#e3b34a" stroke-width="3"/>
-<line x1="113" y1="${holeY+7}" x2="113" y2="${holeY+21}" stroke="#e3b34a" stroke-width="3"/>
+<circle cx="100" cy="${holeY}" r="8" fill="#171310" stroke="#b9a170" stroke-width="1.4"/>
+<circle cx="100" cy="${holeY}" r="2.5" fill="#dfd0af"/>
+<line x1="87" y1="${holeY+7}" x2="87" y2="${holeY+21}" stroke="#b9a170" stroke-width="3"/>
+<line x1="113" y1="${holeY+7}" x2="113" y2="${holeY+21}" stroke="#b9a170" stroke-width="3"/>
 <line x1="100" y1="22" x2="100" y2="96" stroke="#3a332a" stroke-width="2" stroke-dasharray="3 4"/>
 ${dots}
 </svg>`;
@@ -1335,9 +1333,9 @@ return `
 <svg viewBox="0 0 200 110">
 <rect width="200" height="110" rx="12" fill="#0a0908"/>
 <circle cx="100" cy="60" r="4" fill="#f4efe4"/>
-<path d="M62 60 Q80 30 100 60" stroke="#e3b34a" stroke-width="1.6" fill="none"/>
+<path d="M62 60 Q80 30 100 60" stroke="#b9a170" stroke-width="1.6" fill="none"/>
 <path d="M100 60 Q120 30 138 60" stroke="#8ebca4" stroke-width="1.6" fill="none"/>
-<text x="80" y="26" font-size="12" fill="#e3b34a" text-anchor="middle">1</text>
+<text x="80" y="26" font-size="12" fill="#b9a170" text-anchor="middle">1</text>
 <text x="120" y="26" font-size="12" fill="#8ebca4" text-anchor="middle">2</text>
 <text x="100" y="94" text-anchor="middle" font-size="9" fill="#8c8172">rythme constant · 3 m</text>
 </svg>`;
@@ -2943,7 +2941,7 @@ function progressChart(sessions){
  const rows=sessions.slice().sort((a,b)=>new Date(a.date)-new Date(b.date)),width=360,height=190,left=40,right=15,top=14,bottom=40;
  const points=rows.map((s,i)=>[left+(width-left-right)*(rows.length===1?.5:i/(rows.length-1)),top+(height-top-bottom)*(1-s.ok/s.total)]);
  const dates=[0,Math.floor((rows.length-1)/2),rows.length-1].filter((v,i,a)=>a.indexOf(v)===i);
- return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Évolution du taux de réussite, une position par séance" style="width:100%">${[0,50,100].map(v=>{const y=top+(height-top-bottom)*(1-v/100);return `<line x1="${left}" y1="${y}" x2="345" y2="${y}" stroke="currentColor" opacity=".15"/><text x="32" y="${y+4}" text-anchor="end" fill="currentColor" font-size="11">${v} %</text>`;}).join('')}<polyline points="${points.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#e3b34a" stroke-width="2"/>${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3" fill="#e3b34a"><title>${slDisplayDate(rows[i].date)} : ${Math.round(rows[i].ok/rows[i].total*100)} %, ${rows[i].total} balles</title></circle>`).join('')}${dates.map(i=>`<text x="${points[i][0]}" y="173" text-anchor="${i===0?'start':i===rows.length-1?'end':'middle'}" fill="currentColor" font-size="11">${slDisplayDate(rows[i].date)}</text>`).join('')}</svg><div class="muted">Une position par séance · ${rows.length} séance(s). Filtre la difficulté pour comparer des conditions identiques.</div>`;
+ return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Évolution du taux de réussite, une position par séance" style="width:100%">${[0,50,100].map(v=>{const y=top+(height-top-bottom)*(1-v/100);return `<line x1="${left}" y1="${y}" x2="345" y2="${y}" stroke="currentColor" opacity=".15"/><text x="32" y="${y+4}" text-anchor="end" fill="currentColor" font-size="11">${v} %</text>`;}).join('')}<polyline points="${points.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#b9a170" stroke-width="2"/>${points.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3" fill="#b9a170"><title>${slDisplayDate(rows[i].date)} : ${Math.round(rows[i].ok/rows[i].total*100)} %, ${rows[i].total} balles</title></circle>`).join('')}${dates.map(i=>`<text x="${points[i][0]}" y="173" text-anchor="${i===0?'start':i===rows.length-1?'end':'middle'}" fill="currentColor" font-size="11">${slDisplayDate(rows[i].date)}</text>`).join('')}</svg><div class="muted">Une position par séance · ${rows.length} séance(s). Filtre la difficulté pour comparer des conditions identiques.</div>`;
 }
 const MISS_LABELS={'long-left':'Long à gauche',long:'Long','long-right':'Long à droite',left:'Gauche',right:'Droite','short-left':'Court à gauche',short:'Court','short-right':'Court à droite'};
 stats=function(m){
@@ -2987,7 +2985,7 @@ function tmAmplitudeOf(b){const v=String(b.amplitude||b.swing||b.swingType||'').
 function tmFiltered(c){return tmSessions(c).map(s=>({...s,shots:s.shots.filter(b=>tmAmplitudeOf(b)===tmAmplitude)})).filter(s=>s.shots.length)}
 function tmSetAmplitude(v){tmAmplitude=v;tmClub(tmCurrent)}
 function tmSetMetric(k){tmMetric=k;tmClub(tmCurrent)}
-function tmChart(rows,key){const v=rows.map(s=>({date:s.date,value:tmMean(s.shots,key)})).filter(p=>p.value!==null);if(!v.length)return '<p class="muted">Aucune mesure pour ce graphique.</p>';const min=Math.min(...v.map(p=>p.value)),max=Math.max(...v.map(p=>p.value)),pad=Math.max((max-min)*.15,1),lo=min-pad,hi=max+pad;const pts=v.map((p,i)=>({...p,x:45+290*(v.length===1?.5:i/(v.length-1)),y:12+135*(hi-p.value)/(hi-lo)}));return `<svg viewBox="0 0 360 190" style="width:100%" role="img" aria-label="Graphique daté">${[0,.5,1].map(t=>`<line x1="45" x2="340" y1="${12+t*135}" y2="${12+t*135}" stroke="currentColor" opacity=".15"/><text x="39" y="${16+t*135}" text-anchor="end" font-size="10" fill="currentColor">${tmShow(hi-t*(hi-lo))}</text>`).join('')}<polyline fill="none" stroke="#e3b34a" stroke-width="2" points="${pts.map(p=>p.x+','+p.y).join(' ')}"/>${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#e3b34a"><title>${slDisplayDate(p.date)} : ${tmShow(p.value)}</title></circle>`).join('')}${pts.filter((_,i)=>v.length<=4||i===0||i===v.length-1).map(p=>`<text x="${p.x}" y="175" text-anchor="middle" font-size="10" fill="currentColor">${slDisplayDate(p.date)}</text>`).join('')}</svg><p class="muted">Chaque point est la moyenne d’une séance datée.</p>`}
+function tmChart(rows,key){const v=rows.map(s=>({date:s.date,value:tmMean(s.shots,key)})).filter(p=>p.value!==null);if(!v.length)return '<p class="muted">Aucune mesure pour ce graphique.</p>';const min=Math.min(...v.map(p=>p.value)),max=Math.max(...v.map(p=>p.value)),pad=Math.max((max-min)*.15,1),lo=min-pad,hi=max+pad;const pts=v.map((p,i)=>({...p,x:45+290*(v.length===1?.5:i/(v.length-1)),y:12+135*(hi-p.value)/(hi-lo)}));return `<svg viewBox="0 0 360 190" style="width:100%" role="img" aria-label="Graphique daté">${[0,.5,1].map(t=>`<line x1="45" x2="340" y1="${12+t*135}" y2="${12+t*135}" stroke="currentColor" opacity=".15"/><text x="39" y="${16+t*135}" text-anchor="end" font-size="10" fill="currentColor">${tmShow(hi-t*(hi-lo))}</text>`).join('')}<polyline fill="none" stroke="#b9a170" stroke-width="2" points="${pts.map(p=>p.x+','+p.y).join(' ')}"/>${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4" fill="#b9a170"><title>${slDisplayDate(p.date)} : ${tmShow(p.value)}</title></circle>`).join('')}${pts.filter((_,i)=>v.length<=4||i===0||i===v.length-1).map(p=>`<text x="${p.x}" y="175" text-anchor="middle" font-size="10" fill="currentColor">${slDisplayDate(p.date)}</text>`).join('')}</svg><p class="muted">Chaque point est la moyenne d’une séance datée.</p>`}
 function tmClub(c){tmCurrent=c;const rows=tmFiltered(c),shots=rows.flatMap(s=>s.shots),fields=Object.keys(tmFields).filter(k=>shots.some(b=>Number.isFinite(b.metrics[k])));if(!fields.includes(tmMetric))tmMetric=fields[0]||'carry';const ex=loadHistory().filter(s=>s.club===c&&!s.measure),balls=ex.reduce((a,s)=>a+(s.total||0),0),ok=ex.reduce((a,s)=>a+(s.ok||0),0);S.innerHTML=`<div class="back" onclick="progressHub()">← Progression</div><h1>${esc(c)}</h1><div class="field"><label>Amplitude du swing</label><select class="clubSelect" onchange="tmSetAmplitude(this.value)"><option value="full" ${tmAmplitude==='full'?'selected':''}>Full swing</option><option value="threequarter" ${tmAmplitude==='threequarter'?'selected':''}>3/4 de swing</option><option value="half" ${tmAmplitude==='half'?'selected':''}>1/2 swing</option><option value="unknown" ${tmAmplitude==='unknown'?'selected':''}>Non précisé (anciennes données)</option></select></div><div class="statsGrid"><div class="stat">Carry moyen<strong>${tmShow(tmMean(shots,'carry'))} m</strong></div><div class="stat">Distance totale<strong>${tmShow(tmMean(shots,'total'))} m</strong></div><div class="stat">Balles TrackMan<strong>${shots.length}</strong></div><div class="stat">Réussite exercices<strong>${balls?Math.round(ok/balls*100)+' %':'—'}</strong></div></div><div class="section"><h2>Moyennes techniques</h2>${fields.map(k=>`<div class="histItem"><span>${tmFields[k]}</span><b>${tmShow(tmMean(shots,k))}</b></div>`).join('')||'<p class="muted">Aucune donnée importée.</p>'}</div><div class="section"><h2>Graphique des séances (dates à vérifier)</h2><div class="field"><label>Mesure du graphique</label><select class="clubSelect" onchange="tmSetMetric(this.value)">${fields.map(k=>`<option value="${k}" ${tmMetric===k?'selected':''}>${tmFields[k]}</option>`).join('')}</select></div>${tmChart(rows,tmMetric)}</div><div class="section"><h2>Séances TrackMan</h2>${rows.map(s=>`<div class="histItem"><span>${slDisplayDate(s.date)} · ${esc(s.venue||'TrackMan Range')} · ${s.shots.length} balles</span><b>${tmShow(tmMean(s.shots,'carry'))} m</b></div>`).join('')||'<p class="muted">Aucune séance.</p>'}</div><p class="muted">Les pourcentages d’exercices restent séparés : sans critère de réussite explicite, une balle TrackMan ne peut pas être notée automatiquement.</p>`;setActiveTab('progression')}
 progressHub=function(){const clubs=tmClubs();S.innerHTML=`<h1>Progression</h1><p class="muted">Mesures TrackMan, statistiques d’entraînement et progression par club. Les dates issues des captures restent à confirmer.</p><div class="section"><h2>Mes clubs</h2>${clubs.map((c,i)=>{const shots=tmSessions(c).flatMap(s=>s.shots);return `<div class="card" style="margin-bottom:10px" onclick="tmClub(tmClubs()[${i}])"><b>${esc(c)}</b><span class="muted">Carry ${tmShow(tmMean(shots,'carry'))} m · Total ${tmShow(tmMean(shots,'total'))} m</span></div>`}).join('')||'<p class="muted">Ajoute des clubs dans Mon sac ou importe une séance.</p>'}</div>`;setActiveTab('progression')};
 
@@ -3101,7 +3099,7 @@ function tmDateLabel(s){return s.dateUnverified?'Date de séance à confirmer':s
 // Never plot guessed dates as dated progress. They remain included in the overall club averages.
 tmChart=function(rows,key){
  const all=tmSessions(tmCurrent).filter(s=>!s.dateUnverified).sort((a,b)=>a.date.localeCompare(b.date));
- const series=[['full','Plein swing','#e3b34a'],['threequarter','3/4 de swing','#8ebca4'],['half','Demi-swing','#7fa3c9']];
+ const series=[['full','Plein swing','#b9a170'],['threequarter','3/4 de swing','#8ebca4'],['half','Demi-swing','#7fa3c9']];
  const groups=series.map(([amp,label,color])=>({amp,label,color,points:all.map(s=>({date:s.date,value:tmMean(s.shots.filter(b=>tmAmplitudeOf(b)===amp),key)})).filter(p=>p.value!==null)}));
  const allValues=groups.flatMap(g=>g.points.map(p=>p.value));
  if(!allValues.length)return '<p class="muted">Aucune séance datée et confirmée avec une amplitude renseignée. Les coups sont conservés dans les statistiques et l’historique.</p>';
@@ -3196,9 +3194,9 @@ function slCompetitionGraph(){
   return '<line x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'" stroke="currentColor" opacity=".13"/><text x="'+(left-7)+'" y="'+(y+4)+'" font-size="10" text-anchor="end" fill="currentColor">'+val.toFixed(1)+'</text>'
  }).join('');
  const dates=[...new Set([0,Math.floor((list.length-1)/2),list.length-1])].map(i=>'<text x="'+xp(i)+'" y="'+(height-20)+'" font-size="9" text-anchor="middle" fill="currentColor">'+safe(list[i].date.slice(5))+'</text>').join('');
- const points=list.map((x,i)=>'<circle cx="'+xp(i)+'" cy="'+yp(x.index)+'" r="3.5" fill="#e3b34a"><title>'+safe(x.date)+' : '+x.index.toFixed(1)+'</title></circle>').join('');
+ const points=list.map((x,i)=>'<circle cx="'+xp(i)+'" cy="'+yp(x.index)+'" r="3.5" fill="#b9a170"><title>'+safe(x.date)+' : '+x.index.toFixed(1)+'</title></circle>').join('');
  return '<div class="info"><svg viewBox="0 0 320 215" role="img" aria-label="Évolution de l’index par date" style="width:100%;height:auto;color:var(--text)">'+ticks+
- (list.length>1?'<polyline points="'+coords.join(' ')+'" fill="none" stroke="#e3b34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':'')+
+ (list.length>1?'<polyline points="'+coords.join(' ')+'" fill="none" stroke="#b9a170" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>':'')+
  points+dates+'</svg><p class="muted">Dates en bas · Index sur l’axe vertical · Dernier index : <strong>'+list[list.length-1].index.toFixed(1)+'</strong></p></div>';
 }
 /* Carnet de compétition, distinct des parties réelles et du suivi d'index. */
@@ -3733,12 +3731,12 @@ function ptStats(){
  '<p class="muted">Statistiques fondées uniquement sur les coups enregistrés, sans valeurs de démonstration ni index putting estimé.</p>');
 }
 
-</script><script src="swiinglab-extensions.js?v=20261226-fix1"></script>
+</script><script src="swiinglab-extensions.js?v=20261226-clubhouse"></script>
 
 <script>
 /* Format d'affichage global ; les dates stockées et les champs date restent ISO. */
 function slDisplayDate(value){if(!value)return '—';const raw=String(value),m=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[3]+'/'+m[2]+'/'+m[1];const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});}
 </script>
-<script src="swiinglab-redesign.js?v=20261226-fix1"></script>
+<script src="swiinglab-redesign.js?v=20261226-clubhouse"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ const cap=x=>Math.max(0,Math.min(100,x||0));
 const list=x=>Array.isArray(x)?x:[];
 const card=(title,body,extra="")=>'<section class="sl3-card '+extra+'">'+(title?'<h3>'+esc3(title)+'</h3>':'')+body+'</section>';
 const value=(label,v,body="",white=false)=>card("",'<div class="sl3-label">'+esc3(label)+'</div><div class="sl3-value'+(white?" white":"")+'">'+esc3(v)+'</div>'+body);
-const ring=(v,white=false)=>'<div class="sl3-ring" style="--p:'+cap(v)+';--ring-color:'+(white?"#f2e9d8":"#e3b34a")+'" aria-label="'+esc3(pct(v))+'"><span>'+esc3(pct(v))+'</span></div>';
+const ring=(v,white=false)=>'<div class="sl3-ring" style="--p:'+cap(v)+';--ring-color:'+(white?"#f1ebdd":"#b9a170")+'" aria-label="'+esc3(pct(v))+'"><span>'+esc3(pct(v))+'</span></div>';
 const bar=v=>'<div class="sl3-bar" aria-hidden="true"><i style="width:'+cap(v)+'%"></i></div>';
 const label=(s)=>'<h2 class="sl3-heading">'+esc3(s)+'</h2>';
 const iconPaths={
@@ -44,7 +44,7 @@ const filter=(id,options,current,handler)=>'<select class="sl3-chip" id="'+id+'"
 const allPeriods=[["all","Tout l’historique"],["30","30 derniers jours"],["90","3 derniers mois"]];
 function inPeriod(r,p){return p==="all"||(!r.dateUnverified&&Number.isFinite(Date.parse(r.date))&&Date.parse(r.date)>=Date.now()-Number(p)*86400000)}
 function indexData(){return list(slCompetitionRecords()).map(r=>({date:r.date,value:num(r.index)})).filter(r=>r.value!==null).sort((a,b)=>a.date.localeCompare(b.date))}
-const gold="#e3b34a",white="#f2e9d8";
+const gold="#b9a170",white="#f1ebdd";
 let chartCounter=0;
 function chart(series,unit="",reference=null){
  const groups=series.map(s=>({...s,points:s.points.filter(p=>Number.isFinite(p.value)&&Number.isFinite(Date.parse(p.date))).sort((a,b)=>a.date.localeCompare(b.date))})).filter(s=>s.points.length);
@@ -56,15 +56,15 @@ function chart(series,unit="",reference=null){
  const xp=d=>dates.length===1?173:41+263*dates.indexOf(d.slice(0,10))/(dates.length-1),yp=v=>112-95*(v-lo)/(hi-lo);
  let svg='<svg class="sl3-chart" viewBox="0 0 320 144" role="img" aria-label="Évolution des mesures">';
  for(const t of [0,.5,1]){const v=lo+t*(hi-lo),y=yp(v);svg+='<line x1="40" y1="'+y+'" x2="308" y2="'+y+'" stroke="#ffffff25"/><text x="35" y="'+(y+3)+'" text-anchor="end" font-size="10" fill="#ddd8c9">'+esc3(fmt(v))+'</text>'}
- if(Number.isFinite(reference))svg+='<line x1="40" y1="'+yp(reference)+'" x2="308" y2="'+yp(reference)+'" stroke="#f2e9d8" stroke-dasharray="4 4" opacity=".8"/>';
+ if(Number.isFinite(reference))svg+='<line x1="40" y1="'+yp(reference)+'" x2="308" y2="'+yp(reference)+'" stroke="#f1ebdd" stroke-dasharray="4 4" opacity=".8"/>';
  for(const g of groups){const col=g.color||gold,coords=g.points.map(p=>xp(p.date)+","+yp(p.value));if(coords.length>1)svg+='<polyline fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="'+coords.join(" ")+'"/>';
  g.points.forEach((p,i)=>{const x=xp(p.date),y=yp(p.value),txt=(g.label?g.label+" · ":"")+date(p.date)+" : "+fmt(p.value,unit);
  if(i===g.points.length-1)svg+='<line x1="'+x+'" y1="13" x2="'+x+'" y2="112" stroke="'+col+'" stroke-dasharray="3 4" opacity=".55"/>';
- svg+='<circle tabindex="0" role="button" aria-label="'+esc3(txt)+'" data-chartlabel="'+esc3(txt)+'" data-chartid="'+id+'" cx="'+x+'" cy="'+y+'" r="'+(i===g.points.length-1?4.7:3.3)+'" stroke="#20281b" stroke-width="1" fill="'+col+'"><title>'+esc3(txt)+'</title></circle>';
+ svg+='<circle tabindex="0" role="button" aria-label="'+esc3(txt)+'" data-chartlabel="'+esc3(txt)+'" data-chartid="'+id+'" cx="'+x+'" cy="'+y+'" r="'+(i===g.points.length-1?4.7:3.3)+'" stroke="#192e20" stroke-width="1" fill="'+col+'"><title>'+esc3(txt)+'</title></circle>';
  })}
  for(const d of [...new Set([dates[0],dates[Math.floor((dates.length-1)/2)],dates.at(-1)])])svg+='<text x="'+xp(d)+'" y="130" text-anchor="middle" fill="#e1decf" font-size="10">'+esc3(date(d).slice(0,5))+'</text>';
  svg+='</svg><div class="sl3-chart-status" id="'+id+'" aria-live="polite">Sélectionne un point</div>';
- if(groups.some(g=>g.label)||Number.isFinite(reference))svg+='<div class="sl3-legend">'+groups.map(g=>'<span style="--c:'+(g.color||gold)+'">'+esc3(g.label||"Mesure")+'</span>').join("")+(Number.isFinite(reference)?'<span style="--c:#f2e9d8">Référence '+esc3(fmt(reference,unit))+' </span>':'')+'</div>';
+ if(groups.some(g=>g.label)||Number.isFinite(reference))svg+='<div class="sl3-legend">'+groups.map(g=>'<span style="--c:'+(g.color||gold)+'">'+esc3(g.label||"Mesure")+'</span>').join("")+(Number.isFinite(reference)?'<span style="--c:#f1ebdd">Référence '+esc3(fmt(reference,unit))+' </span>':'')+'</div>';
  return svg;
 }
 function chartPick(el){const status=document.getElementById(el.dataset.chartid);if(status)status.textContent=el.dataset.chartlabel}
@@ -138,11 +138,11 @@ function pRange(rows,club="all",allShots=null){
  if(!ps.length)return pPinDistribution(shots)+(total?note("Dans le cercle de référence : "+pct(ratio(hits,total))+" ("+hits+"/"+total+")."):"");
  const ymax=Math.max(50,Math.ceil(Math.max(...ps.map(p=>p.y),selected?.ref||0)/50)*50),xmax=Math.max(25,Math.ceil(Math.max(...ps.map(p=>Math.abs(p.x)),selected?.radius||0)/10)*10),xp=v=>170+v/xmax*141,yp=v=>252-v/ymax*230;
  let svg='<svg viewBox="0 0 340 270" role="img" aria-label="Dispersion carry et écart latéral en mètres"><line x1="170" x2="170" y1="12" y2="253" stroke="#ffffff80" stroke-dasharray="4 5"/>';
- for(let v=0;v<=ymax;v+=50)svg+='<path d="M22 '+yp(v)+' Q170 '+(yp(v)-12)+' 318 '+yp(v)+'" fill="none" stroke="#eee5c966"/><text x="24" y="'+(yp(v)-4)+'" fill="#f2e9d8" font-size="11">'+v+' m</text>';
- const colors=["#e3b34a","#f2e9d8","#8dc4a5","#97b5e3","#db9cba","#d1b0e8"];
- if(selected?.ref&&selected.radius)svg+='<ellipse cx="170" cy="'+yp(selected.ref)+'" rx="'+(selected.radius/xmax*141)+'" ry="'+(selected.radius/ymax*230)+'" fill="none" stroke="#f3d98b" stroke-width="1.5"/>';
+ for(let v=0;v<=ymax;v+=50)svg+='<path d="M22 '+yp(v)+' Q170 '+(yp(v)-12)+' 318 '+yp(v)+'" fill="none" stroke="#eee5c966"/><text x="24" y="'+(yp(v)-4)+'" fill="#f1ebdd" font-size="11">'+v+' m</text>';
+ const colors=["#b9a170","#f1ebdd","#9fb894","#9dabbf","#b18f86","#b6b29a"];
+ if(selected?.ref&&selected.radius)svg+='<ellipse cx="170" cy="'+yp(selected.ref)+'" rx="'+(selected.radius/xmax*141)+'" ry="'+(selected.radius/ymax*230)+'" fill="none" stroke="#dfd0af" stroke-width="1.5"/>';
  for(const p of ps){const col=colors[Math.max(0,chosen.findIndex(r=>r.name===p.club))%colors.length];svg+='<circle cx="'+xp(p.x)+'" cy="'+yp(p.y)+'" r="3.7" fill="'+col+'" stroke="#0a170b" stroke-width="1"><title>'+esc3(p.club+" · "+fmt(p.y," m")+" · latéral "+rel(p.x)+" m")+'</title></circle>'}
- svg+='<text x="170" y="266" text-anchor="middle" fill="#f2e9d8" font-size="10">Gauche ← 0 → Droite</text></svg>';
+ svg+='<text x="170" y="266" text-anchor="middle" fill="#f1ebdd" font-size="10">Gauche ← 0 → Droite</text></svg>';
  return '<div class="sl3-range">'+svg+'</div>'+note("Carte schématique · "+ps.length+" coup(s) avec coordonnées mesurées. "+(total?"Précision : "+pct(ratio(hits,total))+" ("+hits+"/"+total+").":"Pas de distance au drapeau renseignée."))+(ps.length<shots.length?pPinDistribution(shots):"");
 }
 const oldClub=tmClub;
@@ -164,7 +164,7 @@ window.sl3Club=function(name,swing=practiceSwing){
  const sessions=pSessions().filter(s=>inPeriod(s,practicePeriod)),rows=pRows(sessions),r=rows.find(x=>x.name===name&&x.swing===swing);
  if(!r)return oldClub(name);
  const shots=r.shots,v=pMetric(shots,"carry"),speed=pMetric(shots,"ballSpeed"),angle=pMetric(shots,"launchAngle"),height=pMetric(shots,"height");
- const trajectory=(type,val)=>Number.isFinite(val)?'<svg viewBox="0 0 144 54" class="sl3-chart" role="img" aria-label="Illustration '+type+'"><path d="M9 46 Q72 0 135 46" fill="none" stroke="#e3b34a" stroke-width="1.6"/><path d="M9 47 H135" stroke="#ffffff65"/>'+(type==="hauteur"?'<path d="M72 23 V46" stroke="#f2e9d8" stroke-dasharray="3 2"/>':'<path d="M9 46 L40 24" stroke="#f2e9d8" stroke-dasharray="3 2"/>')+'</svg>':note("Mesure non disponible");
+ const trajectory=(type,val)=>Number.isFinite(val)?'<svg viewBox="0 0 144 54" class="sl3-chart" role="img" aria-label="Illustration '+type+'"><path d="M9 46 Q72 0 135 46" fill="none" stroke="#b9a170" stroke-width="1.6"/><path d="M9 47 H135" stroke="#ffffff65"/>'+(type==="hauteur"?'<path d="M72 23 V46" stroke="#f1ebdd" stroke-dasharray="3 2"/>':'<path d="M9 46 L40 24" stroke="#f1ebdd" stroke-dasharray="3 2"/>')+'</svg>':note("Mesure non disponible");
  const amp=slPracticeSplitWedge(name)?filter("Amplitude",Object.entries(slPracticeSwingLabels),swing,"sl3Club("+esc3(JSON.stringify(name))+",this.value)"):"";
  render("TrackMan Practice",page(name,"TrackMan Practice · "+shots.length+" coups enregistrés")+amp+
  card("Carry moyen",'<div class="sl3-flex"><div class="sl3-value">'+esc3(fmt(v," m"))+'</div><div>'+note("Référence du sac")+'<b>'+esc3(fmt(r.ref," m"))+'</b>'+note(r.delta===null?"—":rel(r.delta)+" m")+'</div></div><div class="sl3-flex">'+note("Distance totale moyenne")+'<b>'+esc3(fmt(pMetric(shots,"total")," m"))+'</b></div>')+
@@ -175,7 +175,7 @@ window.sl3LegacyClub=name=>{oldClub(name);section="TrackMan Practice"};
 let vp="all";
 window.sl3VirtualPeriod=v=>{vp=v;slVirtualHome()};
 function scoresByPar(rounds,realMode=false){const holes=rounds.flatMap(r=>list(r.holes));return [3,4,5].map(par=>{const v=holes.filter(h=>Number(h.par)===par).map(h=>num(realMode?h.shots:h.score)).filter(x=>x!==null);return {par,mean:mean(v),diffs:v.map(x=>x-par)}})}
-const segColors=["#9fd17e","#e8e4d7","#c9a86b","#77796c"];
+const segColors=["#a4b18a","#e8e4d7","#b9a170","#75806f"];
 function parStats(roll,realMode=false){const d=scoresByPar(roll,realMode);return card("Scores par type de trou",d.map(x=>{const n=x.diffs.length,groups=[x.diffs.filter(y=>y<0).length,x.diffs.filter(y=>y===0).length,x.diffs.filter(y=>y===1).length,x.diffs.filter(y=>y>=2).length];return '<div class="sl3-flex"><b>Par '+x.par+'</b><span>'+esc3(realMode?fmt(x.mean):rel(x.mean===null?null:x.mean-x.par))+'</span></div><div class="sl3-segments">'+groups.map((v,i)=>'<i style="width:'+cap(ratio(v,n))+'%;background:'+segColors[i]+'" title="'+esc3(pct(ratio(v,n)))+'"></i>').join("")+'</div>'+note(n?groups.map((v,i)=>["Birdie ou mieux","Par","Bogey","Double+"][i]+" "+pct(ratio(v,n))).join(" · "):"Aucun trou renseigné")}).join("")+'<div class="sl3-legend">'+["Birdies ou mieux","Pars","Bogeys","Doubles+"].map((t,i)=>'<span style="--c:'+segColors[i]+'">'+t+'</span>').join("")+'</div>') }
 slVirtualHome=function(){
  const all=virtual(),a=all.filter(r=>inPeriod(r,vp)),e=distinctBy(a,18),n=distinctBy(a,9);
