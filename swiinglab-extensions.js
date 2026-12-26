@@ -433,8 +433,8 @@ slxWrappedCheck=function(){
 };
 
 /* SwiingLab V1.0.0 — 12/11/2026. Catalogue de départ : n'écrase jamais la collection locale existante. */
-const slxAppVersion="V2.3";
-const slxAppVersionDate="2026-12-12";
+const slxAppVersion="V3.0";
+const slxAppVersionDate="2026-12-26";
 const slxInitialBalls=[["Bassin Bleu Golf — La Réunion",1],["Bussy-Saint-Georges",3],["Castillo de Gorraiz Golf Club",0],["Dinard Golf",0],["Disneyland Paris — édition 1",0],["Disneyland Paris — édition 2",0],["Domont Montmorency",0],["Eurodisney",0],["Golf de Disneyland",0],["Golf de Saint-Cast — Centenaire",0],["Golf de Saint-Cast — Classique",0],["Golf de Sainte-Maxime",0],["Golf de Seignosse",0],["Golf de Saly",0],["Golf des Gets",0],["Golf du Gouverneur",0],["Golf du Pic Saint-Loup",0],["Golf de Villacoublay",0],["Golf Club de Hossegor La Ferrière",0],["Golf Club Lyon-Salvagny",0],["Golf de Saint-Donat",0],["Hua Hin Golf Club",2],["Koh Samui Golf Club",2],["Les Ormes Golf & Resort",0],["Loch Palm Golf Club",2],["Malaisie",2],["Niagara Falls",0],["Old Course Cannes Golf Links — blanc",0],["Old Course Cannes Golf Links — orange",0],["Old Course Cannes Golf Links — rose",0],["Old Course Cannes Golf Links — rouge",0],["Old Course Cannes Golf Links — vert",0],["Oliva Nova Golf Club",1],["Pérou",0],["PGA Riviera Maya",0],["Red Mountain Golf Club",2],["Ryder Cup 2023 — Marco Simone",0],["Saint Andrews",0],["Saint-Malo Golf Resort",0],["Southwood G.C.",0],["TaylorMade TP5 — Halloween",0],["TaylorMade TP5 — Piment",0],["TaylorMade TP5 — Cornichon",0],["TaylorMade TP5 — Tacos",0],["TaylorMade TP5 — Dés de casino",0],["TaylorMade TP5 — Fléchettes",0],["TaylorMade TP5 — Pêches",0],["TaylorMade TP5 — Tête de dragon",0]];
 function slxSeedBalls(){
  const key="swiinglab_ball_collection_v1",stored=localStorage.getItem(key);
@@ -535,10 +535,10 @@ function sl22Next(e,i){e.preventDefault();const f=e.target,score=Number(f.elemen
 
 /* V2.2 TrackMan archives, format-specific score chart, and safe reset. */
 const sl23Fmt=r=>Number(r.holeCount)===9?9:18;
-const sl23Month=d=>/^\\d{4}-\\d{2}/.test(String(d||''))?String(d).slice(0,7):'Date inconnue';
+const sl23Month=d=>/^\d{4}-\d{2}/.test(String(d||''))?String(d).slice(0,7):'Date inconnue';
 const sl23MonthName=m=>m==='Date inconnue'?m:new Date(m+'-01T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
 function sl23Folders(items,kind){
- const groups={};items.forEach((r,i)=>{const m=sl23Month(r.date);(groups[m]??=[]).push({r,i})});
+ const groups={};items.forEach((r,i)=>{const m=r.dateUnverified?'Date inconnue':sl23Month(r.date);(groups[m]??=[]).push({r,i})});
  return Object.keys(groups).sort().reverse().map(m=>'<details class="info" style="margin:8px 0"><summary>📁 '+safe(sl23MonthName(m))+' ('+groups[m].length+')</summary>'+groups[m].map(({r,i})=>'<div class="histItem"><button class="secondary" style="width:100%;text-align:left" onclick="'+(kind==='virtual'?'slVirtualDetail('+i+')':'sl23PracticeDetail('+i+')')+'">'+safe(kind==='virtual'?(r.course||'Parcours'):(r.venue||'Séance Practice'))+' · '+safe(String(r.date||'').slice(0,10))+(kind==='virtual'?' · '+sl23Fmt(r)+' trous':'')+'</button></div>').join('')+'</details>').join('')||'<p class="muted">Aucun fichier enregistré.</p>';
 }
 const slPracticeLongRadii={"Hybride 3":15,"Bois 3":20,"Driver":25};

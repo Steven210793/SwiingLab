@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SwiingLab">
-<meta name="theme-color" content="#00563b">
+<meta name="theme-color" content="#080808">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;650;700&display=swap" rel="stylesheet">
@@ -767,6 +767,7 @@ svg{
 .slPageTop{padding:4px 0 19px}.slPageTop h1{margin:15px 0 8px}.slBack{background:transparent;border:0;padding:0 0 18px;color:var(--gold-light);font-size:13px;display:block;text-align:left}.slNotice{padding:15px;border:1px solid var(--border);border-radius:18px;margin-bottom:16px}.slNoticeButtons{display:flex;gap:10px;margin-top:12px}.slNoticeButtons button{flex:1}
 @media(max-width:350px){.slTiles{gap:9px}.slTile{padding:14px 10px}.slTileCopy strong{font-size:13px}.slWelcome{padding:22px 16px}.slWelcomeLogo{width:50px;height:50px}}
 </style>
+<link rel="stylesheet" href="swiinglab-redesign.css?v=20261226">
 </head>
 
 <body>
@@ -3732,11 +3733,12 @@ function ptStats(){
  '<p class="muted">Statistiques fondées uniquement sur les coups enregistrés, sans valeurs de démonstration ni index putting estimé.</p>');
 }
 
-</script><script src="swiinglab-extensions.js?v=20261220-course-picker"></script>
+</script><script src="swiinglab-extensions.js?v=20261226-redesign"></script>
 
 <script>
 /* Format d'affichage global ; les dates stockées et les champs date restent ISO. */
 function slDisplayDate(value){if(!value)return '—';const raw=String(value),m=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[3]+'/'+m[2]+'/'+m[1];const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});}
 </script>
+<script src="swiinglab-redesign.js?v=20261226"></script>
 </body>
 </html>

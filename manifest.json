@@ -4,8 +4,8 @@
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#00563b",
-  "theme_color": "#00563b",
+  "background_color": "#080808",
+  "theme_color": "#080808",
   "icons": [
     {
       "src": "swiinglab-icon.svg",
