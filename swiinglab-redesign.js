@@ -64,14 +64,14 @@ function chart(series,unit="",reference=null){
  })}
  for(const d of [...new Set([dates[0],dates[Math.floor((dates.length-1)/2)],dates.at(-1)])])svg+='<text x="'+xp(d)+'" y="130" text-anchor="middle" fill="#e1decf" font-size="10">'+esc3(date(d).slice(0,5))+'</text>';
  svg+='</svg><div class="sl3-chart-status" id="'+id+'" aria-live="polite">Sélectionne un point</div>';
- if(groups.length>1||Number.isFinite(reference))svg+='<div class="sl3-legend">'+groups.map(g=>'<span style="--c:'+(g.color||gold)+'">'+esc3(g.label||"Mesure")+'</span>').join("")+(Number.isFinite(reference)?'<span style="--c:#f2e9d8">Référence</span>':'')+'</div>';
+ if(groups.some(g=>g.label)||Number.isFinite(reference))svg+='<div class="sl3-legend">'+groups.map(g=>'<span style="--c:'+(g.color||gold)+'">'+esc3(g.label||"Mesure")+'</span>').join("")+(Number.isFinite(reference)?'<span style="--c:#f2e9d8">Référence '+esc3(fmt(reference,unit))+' </span>':'')+'</div>';
  return svg;
 }
 function chartPick(el){const status=document.getElementById(el.dataset.chartid);if(status)status.textContent=el.dataset.chartlabel}
 document.addEventListener("click",e=>{const q=e.target.closest?.("[data-chartid]");if(q)chartPick(q)});
 document.addEventListener("keydown",e=>{const q=e.target.closest?.("[data-chartid]");if(q&&(e.key==="Enter"||e.key===" ")){e.preventDefault();chartPick(q)}});
 let section="Accueil",open=false,lastFocus=null;
-const navItems=[["▥","Tableau de bord","slHome()"],["◎","TrackMan Practice","slPracticeImportHome()"],["⚑","TrackMan Parcours","slVirtualHome()"],["◉","PutTracker","puttTrackerHome()"],["▤","Parcours réels","slRealHome()"],["◇","Parcours d’entraînement","sl22Start()"],["♜","Compétition","slxCompetition()"],["▦","Centre de données","realHome()"]];
+const navItems=[["▥","Tableau de bord","slHome()"],["◎","TrackMan Practice","slPracticeImportHome()"],["⚑","TrackMan Parcours","slVirtualHome()"],["◉","PutTracker","puttTrackerHome()"],["◇","Parcours d’entraînement","slRealHome()"],["♜","Compétition","slxCompetition()"],["▦","Centre de données","realHome()"]];
 const personal=[["◯","Mon profil","profile()"],["♧","Mon sac","slxBagHome()"],["●","Collection de balles","slxCollection()"],["↥","Sauvegarde & import","slxBackup()"],["↗","Partager","sl3Share()"]];
 const player=()=>loadProfile()||{};
 function indexCurrent(){return indexData().at(-1)?.value??num(player().index)}
@@ -88,7 +88,7 @@ document.addEventListener("keydown",e=>{if(!open)return;if(e.key==="Escape")sl3M
 function render(name,h){section=name;makeShell();realUI(h);headerRefresh()}
 window.sl3Share=function(){profile();shareApp()};
 const virtual=()=>list(slVirtualData());
-const real=()=>list(realGet().rounds);
+const real=()=>list(slTrainingRounds());
 function virtStat(roll,key){return mean(roll.map(r=>num(r.stats?.[key])).filter(v=>v!==null&&v>=0&&v<=100))}
 function virtScore(roll){return mean(roll.map(r=>num(r.totalScore)).filter(v=>v>0))}
 function distinctBy(r,n){return r.filter(x=>Number(x.holeCount)===n)}
@@ -98,15 +98,15 @@ slHome=function(){
  const rounds=virtual().filter(r=>inPeriod(r,homePeriod)),r18=distinctBy(rounds,18),ix=indexCurrent(),ixPoints=indexData().filter(r=>inPeriod(r,homePeriod));
  render("Tableau de bord",'<div class="sl3-topline"><h1 class="sl3-title">Tableau de bord</h1>'+filter("Période",allPeriods,homePeriod,"sl3HomePeriod(this.value)")+'</div>'+note("Ton golf, tes progrès. Données de parcours TrackMan 18 trous.")+
  card("Index officiel",'<div class="sl3-major"><div><div class="sl3-value">'+esc3(fmt(ix))+'</div>'+note("Index déclaré")+'</div><div>'+chart([{points:ixPoints,label:"Index"}])+'</div></div>')+
- '<div class="sl3-grid">'+value("Score moyen",fmt(virtScore(r18)),note("18 trous · simulateur"),true)+
+ '<div class="sl3-grid">'+card("",'<div class="sl3-label">Score moyen</div><div class="sl3-value white sl3-score">'+esc3(fmt(virtScore(r18)))+(Number.isFinite(mean(r18.map(virtDelta)))?' <small>('+esc3(rel(mean(r18.map(virtDelta))))+')</small>':'')+'</div>'+note("18 trous · simulateur"))+
  ["girPct","fairwaysHitPct","scramblingPct"].map((k,i)=>{const v=virtStat(r18,k);return card("",'<div class="sl3-label">'+["Greens en régulation","Fairways touchés","Scrambling"][i]+'</div><div class="sl3-flex"><div class="sl3-value white">'+esc3(pct(v))+'</div>'+ring(v)+'</div>'+note("18 trous · simulateur"))}).join("")+'</div>'+
- label("Entraînement")+row("◎","TrackMan","Practice et parcours virtuels","slTrackmanHome()")+row("◉","PutTracker","Centre d’entraînement putting","puttTrackerHome()")+row("⚑","Parcours réels","Cartes et statistiques","slRealHome()")+row("◇","Parcours d’entraînement","Saisir une carte","sl22Start()")+row("♜","Compétition","Carnet et index officiel","slxCompetition()")+row("▦","Centre de données","Statistiques et analyses","realHome()")+primary("＋ Importer des données","slxImport()"));
+ label("Entraînement")+row("◎","TrackMan","Practice et parcours virtuels","slTrackmanHome()")+row("◉","PutTracker","Centre d’entraînement putting","puttTrackerHome()")+row("◇","Parcours d’entraînement","Cartes et statistiques","slRealHome()")+row("♜","Compétition","Carnet et index officiel","slxCompetition()")+row("▦","Centre de données","Statistiques et analyses","realHome()")+primary("＋ Importer des données","slxImport()"));
 };
 window.sl3HomePeriod=v=>{homePeriod=v;slHome()};
 let practiceClub="",practicePeriod="all",practiceSwing="full",dispClub="all";
 const pSessions=()=>list(tmData());
 function pShots(sessions,name,swing){
- return sessions.flatMap(s=>s.practiceRecapV1===true?list(s.shots):[]).filter(sh=>slPracticeClub(sh.club)===name&&(slPracticeSplitWedge(name)?!sh.amplitudeUnverified&&slPracticeSwing(sh)===swing:!["threeQuarter","half"].includes(slPracticeSwing(sh))));
+ return sessions.flatMap(s=>list(s.shots)).filter(sh=>slPracticeClub(sh.club)===name&&(slPracticeSplitWedge(name)?!sh.amplitudeUnverified&&slPracticeSwing(sh)===swing:!["threeQuarter","half"].includes(slPracticeSwing(sh))));
 }
 function pRecap(sessions){
  const known=slxClubsGet(false),names=new Set(known.map(c=>slPracticeClub(c.type)));
@@ -115,15 +115,27 @@ function pRecap(sessions){
 }
 function pRows(sessions){return pRecap(sessions).map(r=>({...r,shots:pShots(sessions,r.name,r.swing)}))}
 function pMetric(shots,k){return mean(shots.map(sh=>num(sh.metrics?.[k]??sh[k])))}
+function pUnknownDates(sessions,name,swing){
+ const n=sessions.filter(s=>s.dateUnverified||!Number.isFinite(Date.parse(s.date))).filter(s=>pMetric(pShots([s],name,swing),"carry")!==null).length;
+ return n?note(n+" séance(s) sans date confirmée incluses dans la moyenne, pas dans la courbe. Ouvre la séance dans l’historique pour confirmer sa date."):"";
+}
 function pTrend(sessions,name,swing,k){return sessions.filter(s=>!s.dateUnverified).map(s=>({date:s.date,value:pMetric(pShots([s],name,swing),k)})).filter(p=>p.value!==null)}
 function pOptions(rows){return [...new Set(rows.map(r=>r.name))].map(x=>[x,x])}
 function pSelected(rows){return rows.find(r=>r.name===practiceClub&&r.swing===practiceSwing)||rows.find(r=>r.name===practiceClub)||rows.find(r=>r.shots.length)||rows.find(r=>r.name==="Fer 7")||rows[0]}
-function pRange(rows,club="all"){
+function pPinDistribution(shots){
+ const pins=shots.map(s=>num(s.metrics?.distanceToPin??s.distanceToPin)).filter(v=>v!==null&&v>=0);
+ if(!pins.length)return note("Aucune distance au drapeau n’est enregistrée.");
+ const cuts=[5,10,20,30,Infinity],bins=cuts.map((b,i)=>pins.filter(n=>(i===0||n>cuts[i-1])&&n<=b).length);
+ return '<div class="sl3-pin-summary"><div class="sl3-flex"><div>'+note("Distance moyenne au drapeau")+'<div class="sl3-value">'+esc3(fmt(mean(pins)," m"))+'</div></div><b>'+pins.length+' balles</b></div>'+
+ bins.map((n,i)=>'<div class="sl3-pin-row"><span>'+["0–5 m",">5–10 m",">10–20 m",">20–30 m",">30 m"][i]+'</span>'+bar(ratio(n,pins.length))+'<b>'+n+'</b></div>').join("")+'</div>'+note("Dispersion autour du drapeau : distances mesurées, sans position gauche/droite inventée.");
+}
+function pRange(rows,club="all",allShots=null){
  const chosen=club==="all"?rows:rows.filter(r=>r.name===club);
  // Carry and recorded signed lateral dispersion only. Distance-to-pin alone cannot locate a ball.
- const ps=chosen.flatMap(r=>r.shots.map(s=>({x:num(s.metrics?.side),y:num(s.metrics?.carry),club:r.name}))).filter(p=>p.x!==null&&p.y!==null&&p.y>=0);
+ const shots=allShots??chosen.flatMap(r=>r.shots);
+ const ps=shots.map(s=>({x:num(s.metrics?.side??s.side),y:num(s.metrics?.carry??s.carry),club:slPracticeClub(s.club)})).filter(p=>p.x!==null&&p.y!==null&&p.y>=0);
  const total=chosen.reduce((n,r)=>n+r.counted,0),hits=chosen.reduce((n,r)=>n+r.hits,0),selected=chosen.length===1?chosen[0]:null;
- if(!ps.length)return '<div class="sl3-range"><div class="sl3-empty">Carte de dispersion indisponible : les coups importés ne contiennent pas de dispersion latérale et de carry associés.</div></div>'+note(total?"Précision mesurée : "+pct(ratio(hits,total))+" ("+hits+"/"+total+") à partir de la distance au drapeau.":"Aucune précision calculable sans distance au drapeau.");
+ if(!ps.length)return pPinDistribution(shots)+(total?note("Dans le cercle de référence : "+pct(ratio(hits,total))+" ("+hits+"/"+total+")."):"");
  const ymax=Math.max(50,Math.ceil(Math.max(...ps.map(p=>p.y),selected?.ref||0)/50)*50),xmax=Math.max(25,Math.ceil(Math.max(...ps.map(p=>Math.abs(p.x)),selected?.radius||0)/10)*10),xp=v=>170+v/xmax*141,yp=v=>252-v/ymax*230;
  let svg='<svg viewBox="0 0 340 270" role="img" aria-label="Dispersion carry et écart latéral en mètres"><line x1="170" x2="170" y1="12" y2="253" stroke="#ffffff80" stroke-dasharray="4 5"/>';
  for(let v=0;v<=ymax;v+=50)svg+='<path d="M22 '+yp(v)+' Q170 '+(yp(v)-12)+' 318 '+yp(v)+'" fill="none" stroke="#eee5c966"/><text x="24" y="'+(yp(v)-4)+'" fill="#f2e9d8" font-size="11">'+v+' m</text>';
@@ -131,7 +143,7 @@ function pRange(rows,club="all"){
  if(selected?.ref&&selected.radius)svg+='<ellipse cx="170" cy="'+yp(selected.ref)+'" rx="'+(selected.radius/xmax*141)+'" ry="'+(selected.radius/ymax*230)+'" fill="none" stroke="#f3d98b" stroke-width="1.5"/>';
  for(const p of ps){const col=colors[Math.max(0,chosen.findIndex(r=>r.name===p.club))%colors.length];svg+='<circle cx="'+xp(p.x)+'" cy="'+yp(p.y)+'" r="3.7" fill="'+col+'" stroke="#0a170b" stroke-width="1"><title>'+esc3(p.club+" · "+fmt(p.y," m")+" · latéral "+rel(p.x)+" m")+'</title></circle>'}
  svg+='<text x="170" y="266" text-anchor="middle" fill="#f2e9d8" font-size="10">Gauche ← 0 → Droite</text></svg>';
- return '<div class="sl3-range">'+svg+'</div>'+note("Carte schématique · "+ps.length+" coup(s) avec coordonnées mesurées. "+(total?"Précision : "+pct(ratio(hits,total))+" ("+hits+"/"+total+").":"Pas de distance au drapeau renseignée."));
+ return '<div class="sl3-range">'+svg+'</div>'+note("Carte schématique · "+ps.length+" coup(s) avec coordonnées mesurées. "+(total?"Précision : "+pct(ratio(hits,total))+" ("+hits+"/"+total+").":"Pas de distance au drapeau renseignée."))+(ps.length<shots.length?pPinDistribution(shots):"");
 }
 const oldClub=tmClub;
 window.sl3OpenClub=function(name,swing="full"){practiceClub=name;practiceSwing=swing;sl3Club(name,swing)};
@@ -141,10 +153,10 @@ slPracticeImportHome=function(){
  const opts=pOptions(rows);if(dispClub!=="all"&&!opts.some(x=>x[0]===dispClub))dispClub="all";
  const trend=sel?pTrend(sessions,sel.name,sel.swing,"carry"):[];
  const table=rows.map(r=>'<tr data-practice-club="'+esc3(r.name)+'" data-practice-swing="'+r.swing+'"><td><button onclick="'+esc3("sl3OpenClub("+JSON.stringify(r.name)+","+JSON.stringify(r.swing)+")")+'">'+esc3(r.name)+(r.label?'<small>'+esc3(r.label)+'</small>':'')+' ›</button></td><td class="num">'+esc3(fmt(pMetric(r.shots,"carry")," m"))+'<small>Réf. '+esc3(fmt(r.ref," m"))+'</small></td><td class="num">'+esc3(fmt(pMetric(r.shots,"total")," m"))+'<small>Écart '+esc3(r.delta===null?"—":rel(r.delta)+" m")+'</small></td><td class="num">'+esc3(pct(ratio(r.hits,r.counted)))+(r.counted?'<small>'+r.hits+'/'+r.counted+'</small>':'')+(r.radius!==null?'<small>R '+esc3(fmt(r.radius," m"))+'</small>':'')+'</td></tr>').join("");
- render("TrackMan Practice",page("TrackMan Practice","Statistiques par club · nouveaux imports")+
+ render("TrackMan Practice",page("TrackMan Practice","Statistiques par club · toutes les séances importées")+
  '<div class="sl3-actions">'+filter("Période",allPeriods,practicePeriod,"sl3PracticeChange('period',this.value)")+'<button class="sl3-primary" onclick="document.getElementById(\'sl3PracticeImport\').open=true;document.getElementById(\'sl3PracticeImport\').scrollIntoView({block:\'center\'})">＋ Importer</button></div>'+
- card("Évolution du carry",'<div class="sl3-actions">'+filter("Club",opts,practiceClub,"sl3PracticeChange('club',this.value)")+(sel&&slPracticeSplitWedge(sel.name)?filter("Amplitude",Object.entries(slPracticeSwingLabels),practiceSwing,"sl3PracticeChange('swing',this.value)"):"")+'</div><div class="sl3-major"><div><div class="sl3-value">'+esc3(fmt(sel?pMetric(sel.shots,"carry"):null," m"))+'</div>'+note(sel&&sel.delta!==null?rel(sel.delta)+" m vs référence":"Référence "+fmt(sel?.ref," m"))+'</div><div>'+chart([{points:trend,label:"Carry"}]," m",sel?.ref)+'</div></div>')+
- card("Dispersion",filter("Club à afficher",[["all","Tous les clubs"],...opts],dispClub,"sl3PracticeChange('disp',this.value)") +pRange(rows,dispClub))+
+ card("Évolution du carry",'<div class="sl3-actions">'+filter("Club",opts,practiceClub,"sl3PracticeChange('club',this.value)")+(sel&&slPracticeSplitWedge(sel.name)?filter("Amplitude",Object.entries(slPracticeSwingLabels),practiceSwing,"sl3PracticeChange('swing',this.value)"):"")+'</div><div class="sl3-major"><div><div class="sl3-value">'+esc3(fmt(sel?pMetric(sel.shots,"carry"):null," m"))+'</div>'+note("Carry moyen · "+(sel?.shots.length||0)+" coups")+note("Référence : "+fmt(sel?.ref," m")+(sel&&sel.delta!==null?" · "+rel(sel.delta)+" m":""))+'</div><div>'+chart([{points:trend,label:"Carry moyen par séance"}]," m",sel?.ref)+'</div></div>'+(sel?pUnknownDates(sessions,sel.name,sel.swing):""))+
+ card("Dispersion",filter("Club à afficher",[["all","Tous les clubs"],...opts],dispClub,"sl3PracticeChange('disp',this.value)") +pRange(rows,dispClub,sessions.flatMap(s=>list(s.shots)).filter(sh=>dispClub==="all"||slPracticeClub(sh.club)===dispClub)))+
  label("Mes clubs")+card("",'<div style="overflow-x:auto"><table class="sl3-table" id="slPracticeRecap"><thead><tr><th>Club</th><th>Carry</th><th>Total</th><th>Précision</th></tr></thead><tbody>'+table+'</tbody></table></div>'+note("Références du sac, écarts et cercle conservés. Les wedges sont séparés par amplitude ; aucune valeur manquante n’est inventée."))+
  '<details class="info" id="sl3PracticeImport"><summary>Importer une séance Practice</summary>'+slPracticeImportFields(true)+'</details>'+label("Mes séances par mois")+sl23Folders(pSessions(),"practice")+row("↗","Autres mesures TrackMan","Historique et anciennes séances","progressHub()"));
 };
@@ -194,11 +206,11 @@ function realDelta(r){const h=list(r.holes),s=realScore(r);return s!==null&&h.ev
 slRealHome=function(){
  const a=real(),e=a.filter(r=>Number(r.count)===18),n=a.filter(r=>Number(r.count)===9);
  const pending=localStorage.getItem(realDraftKey)?card("Partie en cours",'<div class="sl3-actions">'+primary("Reprendre","realResumeDraft()")+secondary("Abandonner","realDiscardDraft()")+'</div>'):"";
- render("Parcours réels",page("Parcours réels","Cartes de score · parcours sur le terrain")+pending+
- '<div class="sl3-actions">'+primary("＋ Importer une partie","realImportPage()")+secondary("Saisir une carte","realNew()")+'</div>'+
+ render("Parcours d’entraînement",page("Parcours d’entraînement","Cartes de score · parcours sur le terrain")+pending+
+ '<div class="sl3-actions">'+primary("＋ Importer une partie","realImportPage()")+secondary("Saisir une carte","realNew()")+secondary("Saisie rapide","sl22Start()")+'</div>'+
  card("Scores moyens",'<div class="sl3-grid"><div><div class="sl3-label">18 trous</div><div class="sl3-value white">'+esc3(fmt(mean(e.map(realScore))))+'</div>'+chart([{points:e.map(r=>({date:r.date,value:realScore(r)})),color:white}])+'</div><div><div class="sl3-label sl3-gold">9 trous</div><div class="sl3-value">'+esc3(fmt(mean(n.map(realScore))))+'</div>'+chart([{points:n.map(r=>({date:r.date,value:realScore(r)})),color:gold}])+'</div></div>')+parStats(a,true)+
- label("Mes parties")+(a.length?a.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,4).map(r=>row("⚑",r.golf+" — "+r.name,date(r.date)+" · "+r.count+" trous · "+fmt(realScore(r))+" ("+rel(realDelta(r))+")","realHistory()")).join(""):note("Aucune carte enregistrée."))+row("▤","Historique complet","","realHistory()")+
- '<div class="sl3-actions">'+secondary("Mes objectifs","rlGoalsPage()")+secondary("Comparer les mois","rlComparison()")+secondary("Mes records","rlRecordsPage()")+secondary("Points à travailler","rlInsights()")+'</div>'+row("◇","Parcours d’entraînement","Historique séparé","sl22Real(true)"));
+ label("Mes parties")+(a.length?a.slice().sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,4).map(r=>row("⚑",[r.golf,r.name].filter(Boolean).join(" — "),date(r.date)+" · "+r.count+" trous · "+fmt(realScore(r))+" ("+rel(realDelta(r))+")","realHistory()")).join(""):note("Aucune carte enregistrée."))+row("▤","Historique complet","","realHistory()")+
+ '<div class="sl3-actions">'+secondary("Mes objectifs","rlGoalsPage()")+secondary("Comparer les mois","rlComparison()")+secondary("Mes records","rlRecordsPage()")+secondary("Points à travailler","rlInsights()")+'</div>');
 };
 slxCompetition=function(){
  const ix=indexData(),items=list(slxCompsGet()).slice().sort((x,y)=>String(y.date).localeCompare(String(x.date)));
@@ -208,6 +220,8 @@ slxCompetition=function(){
  '<div class="sl3-topline">'+label("Carnet de compétition")+'<button class="secondary" onclick="slxCompForm()">＋ Ajouter</button></div>'+
  (items.length?items.slice(0,5).map(x=>row("♜",x.name,date(x.date)+" · "+[x.course,x.format,x.gross!==undefined?x.gross+" brut":""].filter(Boolean).join(" · "),"slxCompForm("+JSON.stringify(x.id)+")")).join(""):note("Aucune compétition enregistrée."))+row("▤","Carnet complet","","slxComps()"));
 };
+// Former training entrypoints converge on the same screen.
+sl22Real=function(){slRealHome()};
 const originalProfile=profile;
 profile=function(){section="Mon profil";originalProfile();headerRefresh()};
 makeShell();

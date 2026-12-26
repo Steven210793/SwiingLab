@@ -47,3 +47,10 @@ nav.nav{display:none!important}.slBack,.back,#screen .slPageTop>.slBack{display:
 .sl3-virtual-stats>.sl3-card:last-child:nth-child(odd){grid-column:span 2;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sl3-virtual-stats>.sl3-card:last-child:nth-child(odd) .sl3-flex{gap:20px;margin-top:0!important}
 @media(max-width:350px){.sl3-grid .sl3-flex>.sl3-value{font-size:20px}.sl3-grid .sl3-flex .sl3-ring{width:43px;height:43px}.sl3-grid .sl3-flex .sl3-ring::before{width:35px;height:35px}}
+
+/* Dashboard delta and distance-to-pin histogram */
+.sl3-score{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.sl3-score small{font-size:clamp(13px,3.8vw,19px);font-weight:500;letter-spacing:0;color:var(--gold-light)}
+.sl3-pin-row{display:grid;grid-template-columns:74px minmax(0,1fr) 32px;gap:8px;align-items:center;margin:10px 0;font-size:12px}
+.sl3-pin-row b{text-align:right;font-variant-numeric:tabular-nums}
+.sl3-pin-row .sl3-bar{margin:0}

@@ -503,11 +503,19 @@ document.head.appendChild(slxStyle);
 /* SwiingLab V2.2 — Centre de données et parcours d'entraînement. */
 const sl22Key="swiinglab_training_rounds_v22";
 const sl22Rounds=()=>slxRead(sl22Key,[]);
+// Read-only combined view; never copy, rewrite or delete either original store.
+function slTrainingRounds(){
+ const base=realGet().rounds||[], legacy=sl22Rounds();
+ const incoming=(Array.isArray(legacy)?legacy:[]).filter(r=>Array.isArray(r.holes)&&r.holes.length).map(r=>({
+  ...r,golf:r.course||"Parcours",name:"",count:Number(r.holeCount),holes:r.holes.map(h=>({...h,par:Number(h.par),shots:Number(h.score),putts:h.putts==null?null:Number(h.putts)}))
+ }));
+ return [...base,...incoming].sort((a,b)=>String(a.date||"").localeCompare(String(b.date||"")));
+}
 const sl22Mean=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"—";
 const sl22Tile=(label,value)=>'<div class="stat">'+safe(label)+'<strong>'+safe(String(value))+'</strong></div>';
 const sl22Grid=items=>'<div class="statsGrid">'+items.map(x=>sl22Tile(x[0],x[1])).join("")+'</div>';
 const sl22Chart=(rounds,scoreFn)=>{const a=rounds.map(r=>({date:String(r.date||"").slice(0,10),score:scoreFn(r)})).filter(x=>x.date&&Number.isFinite(x.score)).sort((a,b)=>a.date.localeCompare(b.date));if(!a.length)return '<p class="muted">Le graphique apparaîtra après la première carte enregistrée.</p>';const w=340,h=190,p=35,min=Math.min(...a.map(x=>x.score)),max=Math.max(...a.map(x=>x.score)),lo=Math.max(0,min-3),hi=Math.max(max+3,lo+1),xy=(x,i)=>[p+(a.length===1?0.5:i/(a.length-1))*(w-p-10),(h-p)-(x.score-lo)/(hi-lo)*(h-2*p)];return '<div class="info"><svg viewBox="0 0 340 190" role="img" aria-label="Évolution des scores selon les dates" style="width:100%;max-width:650px"><line x1="35" y1="12" x2="35" y2="155" stroke="currentColor" opacity=".6"/><line x1="35" y1="155" x2="330" y2="155" stroke="currentColor" opacity=".6"/><text x="4" y="18" fill="currentColor" font-size="11">'+hi+'</text><text x="4" y="154" fill="currentColor" font-size="11">'+lo+'</text><polyline fill="none" stroke="#e3b34a" stroke-width="2.5" points="'+a.map((x,i)=>xy(x,i).join(",")).join(" ")+'"/>'+a.map((x,i)=>{const [px,py]=xy(x,i);return '<circle cx="'+px+'" cy="'+py+'" r="4" fill="#e3b34a"><title>'+safe(slxDate(x.date))+' : '+x.score+'</title></circle>'}).join("")+'<text x="35" y="179" fill="currentColor" font-size="10">'+safe(slxDate(a[0].date))+'</text><text x="330" y="179" text-anchor="end" fill="currentColor" font-size="10">'+safe(slxDate(a.at(-1).date))+'</text></svg><p class="muted">Dates en bas · score sur l’axe vertical</p></div>'};
-function slxStats(){slxNav("Mes statistiques","slxData()",[['▤','Parcours virtuel','Statistiques des parcours TrackMan','sl22Virtual()',true],['◎','Practice','Carry et distance totale par club','sl22Practice()',true],['⛳','Parcours réel','Statistiques des parcours d’entraînement','sl22Real()',true]])}
+function slxStats(){slxNav("Mes statistiques","slxData()",[['▤','Parcours virtuel','Statistiques des parcours TrackMan','sl22Virtual()',true],['◎','Practice','Carry et distance totale par club','sl22Practice()',true],['⛳','Parcours d’entraînement','Statistiques des parcours d’entraînement','slRealHome()',true]])}
 function sl22Pars(rounds){return [3,4,5].map(par=>{const holes=rounds.flatMap(r=>r.holes||[]).filter(h=>Number(h.par)===par&&Number.isFinite(Number(h.score)));return ['Par '+par,holes.length?sl22Mean(holes.map(h=>Number(h.score)))+' coups':'—']})}
 function sl22Virtual(){const a=slVirtualData(),scores=a.map(r=>slxNum(r.totalScore)).filter(x=>x!==null),stat=k=>{const v=a.map(r=>slxNum((r.stats||{})[k])).filter(x=>x!==null);return v.length?sl22Mean(v)+' %':'—'};realUI(slxTop("Parcours virtuel","slxStats()","Mes statistiques")+sl22Grid([['Parties jouées',a.length],['Score moyen',sl22Mean(scores)],['Meilleur score',scores.length?Math.min(...scores):'—'],['Fairways touchés',stat('fairwaysHitPct')],['GIR',stat('girPct')],['Scrambling',stat('scramblingPct')]])+'<h2>Évolution des scores</h2>'+sl22Chart(a,r=>slxNum(r.totalScore))+'<h2>Scores par type de trou</h2>'+sl22Grid(sl22Pars(a))+'<details class="info"><summary>Mes parties ('+a.length+')</summary>'+(a.length?a.slice().reverse().map(r=>'<div class="histItem"><b>'+safe(r.course||"Parcours")+'</b><span>'+safe(slxDate(r.date))+' · '+safe(String(r.totalScore??"—"))+' coups</span></div>').join(""):slxEmpty)+'</details>')}
 function sl22Practice(){
@@ -523,11 +531,11 @@ function slxTraining(){
  slxNav("Entraînement","slHome()",[
   ['◎','Putt Tracker','Centre d’entraînement putting','puttTrackerHome()',true],
   ['◉','TrackMan','Practice · Parcours','slTrackmanHome()',true],
-  ['⛳','Parcours d’entraînement','Saisir une carte de 9 ou 18 trous','sl22Start()',true]
+  ['⛳','Parcours d’entraînement','Cartes et statistiques','slRealHome()',true]
  ]);
 }
 let sl22Draft=null;
-function sl22Start(){realUI(slxTop("Parcours d’entraînement","slxTraining()","Entraînement")+'<form class="info" onsubmit="sl22Begin(event)"><div class="field"><label>Nom du parcours</label><input name="course" required maxlength="150"></div><div class="field"><label>Date</label><input name="date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>Nombre de trous</label><select name="count"><option value="9">9 trous</option><option value="18">18 trous</option></select></div><button class="primary" type="submit">Suivant</button></form>'+slRoundRecapHTML(sl22Rounds(),true))}
+function sl22Start(){realUI(slxTop("Saisie rapide","slRealHome()","Parcours d’entraînement")+'<form class="info" onsubmit="sl22Begin(event)"><div class="field"><label>Nom du parcours</label><input name="course" required maxlength="150"></div><div class="field"><label>Date</label><input name="date" type="date" required value="'+new Date().toISOString().slice(0,10)+'"></div><div class="field"><label>Nombre de trous</label><select name="count"><option value="9">9 trous</option><option value="18">18 trous</option></select></div><button class="primary" type="submit">Suivant</button></form>'+slRoundRecapHTML(sl22Rounds(),true))}
 function sl22Begin(e){e.preventDefault();const f=e.target;sl22Draft={id:slxId(),course:f.elements.course.value.trim(),date:f.elements.date.value,holeCount:Number(f.elements.count.value),holes:[]};sl22Hole(0)}
 function sl22Hole(i){if(!sl22Draft)return sl22Start();const h=sl22Draft.holes[i]||{};realUI(slxTop("Trou "+(i+1)+" / "+sl22Draft.holeCount,"sl22Prev("+i+")","Retour")+'<form class="info" onsubmit="sl22Next(event,'+i+')"><div class="field"><label>Par du trou</label><select name="par">'+[3,4,5].map(p=>'<option value="'+p+'" '+(h.par===p?'selected':'')+'>Par '+p+'</option>').join("")+'</select></div><div class="field"><label>Nombre de coups</label><input type="number" name="score" min="1" max="30" required value="'+safe(String(h.score||""))+'"></div><div class="field"><label>Putts (facultatif)</label><input type="number" name="putts" min="0" max="30" value="'+safe(String(h.putts??""))+'"></div><button class="primary" type="submit">'+(i+1===sl22Draft.holeCount?'Enregistrer':'Suivant')+'</button></form>')}
 function sl22Prev(i){if(i>0)sl22Hole(i-1);else sl22Start()}
@@ -571,7 +579,7 @@ function slPracticeRecap(sessions,clubs){
  }
  const groups=new Map();
  for(const session of sessions){
-  if(session.practiceRecapV1!==true||!Array.isArray(session.shots))continue;
+  if(!Array.isArray(session.shots))continue;
   for(const shot of session.shots){
    const name=slPracticeClub(shot.club);
    if(!name||name==="Putter")continue;
@@ -580,7 +588,7 @@ function slPracticeRecap(sessions,clubs){
    if(split?(!swing||shot.amplitudeUnverified):(swing==="threeQuarter"||swing==="half"))continue;
    const key=split?swing:"full", group=groups.get(name);
    if(!group.has(key))group.set(key,[]);
-   group.get(key).push(shot.metrics||{});
+   group.get(key).push({...shot,...(shot.metrics||{})});
   }
  }
  const names=[...new Set([...refs.keys(),...groups.keys()])];
@@ -591,8 +599,8 @@ function slPracticeRecap(sessions,clubs){
    const value=swing==="full"?refs.get(name):slxNum(slxPartialWedgeCarry[name]?.[swing]);
    const ref=value>0?value:null, shots=groups.get(name)?.get(swing)||[];
    const radius=Object.hasOwn(slPracticeLongRadii,name)?slPracticeLongRadii[name]:ref!==null&&/^(Fer [4-9]|PW|(?:4[6-9]|5[0-9]|60)°)$/.test(name)?ref*0.05:null;
-   const carries=shots.map(s=>s.carry).filter(n=>Number.isFinite(n)&&n>=0);
-   const pins=shots.map(s=>s.distanceToPin).filter(n=>Number.isFinite(n)&&n>=0);
+   const carries=shots.map(s=>slxNum(s.carry)).filter(n=>Number.isFinite(n)&&n>=0);
+   const pins=shots.map(s=>slxNum(s.distanceToPin)).filter(n=>Number.isFinite(n)&&n>=0);
    const delta=ref!==null&&carries.length?carries.reduce((a,b)=>a+b,0)/carries.length-ref:null;
    const counted=ref!==null&&radius!==null?pins.length:0;
    const hits=counted?pins.filter(n=>n<=radius+1e-9).length:0;
@@ -614,7 +622,7 @@ function slPracticeRecapHTML(sessions){
    '<td style="white-space:nowrap" title="'+carryCount+' coup(s) avec carry">'+(d===null?'—':(d>0?'+':d<0?'−':'')+fmt(Math.abs(d))+' m')+'</td>'+
    '<td style="white-space:nowrap">'+(counted?fmt(100*hits/counted)+' % <small>('+hits+'/'+counted+')</small>':'—')+(radius!==null?'<small class="muted" style="display:block">Rayon '+fmt(radius)+' m</small>':'')+'</td></tr>';
  }).join('')+'</tbody></table></div>')+
- '<p class="muted">Les nouveaux imports alimentent ce récap. Les anciennes séances restent dans l’historique. L’écart compare le carry moyen à ta référence. Le pourcentage ne compte que les balles avec une distance au drapeau. Pour les wedges 50°, 54° et 60°, les coups sont classés seulement si le type de swing est renseigné.</p></div>';
+ '<p class="muted">Toutes les séances importées alimentent ce récap. L’écart compare le carry moyen à ta référence. Le pourcentage ne compte que les balles avec une distance au drapeau. Pour les wedges 50°, 54° et 60°, les coups sont classés seulement si le type de swing est renseigné.</p></div>';
 }
 function slTrackmanFileInput(change){
  // Android can provide downloaded JSON as a generic document. Check the
@@ -635,7 +643,14 @@ function slPracticeImportHome(){
 function sl23PracticeDetail(i){
  const r=tmData()[i];if(!r)return slPracticeImportHome();
  const rows=(r.shots||[]).map((sh,n)=>'<details class="info"><summary>Coup '+(n+1)+' · '+safe(sh.club||'Club')+'</summary>'+Object.entries(sh.metrics||{}).map(([k,v])=>'<div class="histItem"><span>'+safe(tmFields[k]||k)+'</span><b>'+safe(String(v))+'</b></div>').join('')+'</details>').join('');
- realUI(slxTop('Séance Practice','slPracticeImportHome()','Practice')+'<p>'+safe(r.date||'')+' · '+safe(r.venue||'TrackMan')+'</p><button class="secondary" onclick="tmDownload(\'TrackMan-Practice-'+i+'.json\',tmData()['+i+'])">Télécharger JSON</button><h2>Coups ('+(r.shots||[]).length+')</h2>'+rows);
+ realUI(slxTop('Séance Practice','slPracticeImportHome()','Practice')+'<p>'+safe(r.dateUnverified?'Date de jeu à confirmer':slDisplayDate(r.date))+' · '+safe(r.venue||'TrackMan')+'</p>'+(r.dateUnverified?'<div class="info"><label for="slPracticeActualDate">Date réelle de la séance</label><input id="slPracticeActualDate" type="date"><button onclick="slPracticeConfirmDate('+i+')">Confirmer la date</button></div>':'')+'<button class="secondary" onclick="tmDownload(\'TrackMan-Practice-'+i+'.json\',tmData()['+i+'])">Télécharger JSON</button><h2>Coups ('+(r.shots||[]).length+')</h2>'+rows);
+}
+function slPracticeConfirmDate(i){
+ const day=document.getElementById("slPracticeActualDate")?.value;
+ if(!day||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day+"T12:00:00")))return alert("Choisis la date réelle de la séance.");
+ const all=tmData();if(!all[i])return;
+ all[i]={...all[i],date:day+"T12:00:00",dateUnverified:false};
+ try{localStorage.setItem(tmKey,JSON.stringify(all));slPracticeImportHome()}catch(e){alert("Impossible d’enregistrer la date.")}
 }
 const slVirtualRecapMetrics=[
  ["Score moyen",r=>{

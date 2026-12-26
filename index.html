@@ -767,7 +767,7 @@ svg{
 .slPageTop{padding:4px 0 19px}.slPageTop h1{margin:15px 0 8px}.slBack{background:transparent;border:0;padding:0 0 18px;color:var(--gold-light);font-size:13px;display:block;text-align:left}.slNotice{padding:15px;border:1px solid var(--border);border-radius:18px;margin-bottom:16px}.slNoticeButtons{display:flex;gap:10px;margin-top:12px}.slNoticeButtons button{flex:1}
 @media(max-width:350px){.slTiles{gap:9px}.slTile{padding:14px 10px}.slTileCopy strong{font-size:13px}.slWelcome{padding:22px 16px}.slWelcomeLogo{width:50px;height:50px}}
 </style>
-<link rel="stylesheet" href="swiinglab-redesign.css?v=20261226">
+<link rel="stylesheet" href="swiinglab-redesign.css?v=20261226-fix1">
 </head>
 
 <body>
@@ -3280,18 +3280,18 @@ function slRealHome(){
 }
 function realHistory(){
  const d=realGet();
- const rows=d.rounds.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(r=>{
+ const rows=slTrainingRounds().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(r=>{
  const score=r.holes.reduce((v,h)=>v+h.shots,0),par=r.holes.reduce((v,h)=>v+h.par,0);
- return '<div class="histItem"><div><b>'+safe(r.golf)+' — '+safe(r.name)+'</b><small>'+safe(slDisplayDate(r.date))+' · '+r.count+' trous</small></div><div class="r"><b>'+score+'</b> '+(score-par>=0?'+':'')+(score-par)+'</div></div>';
+ return '<div class="histItem"><div><b>'+safe([r.golf,r.name].filter(Boolean).join(' — '))+'</b><small>'+safe(slDisplayDate(r.date))+' · '+r.count+' trous</small></div><div class="r"><b>'+score+'</b> '+(score-par>=0?'+':'')+(score-par)+'</div></div>';
  }).join('');
- realUI('<div class="slPageTop"><button class="slBack" onclick="slRealHome()">‹ Parcours réel</button><h1>Historique</h1></div>'+(rows||'<p>Aucune partie enregistrée.</p>'));
+ realUI('<div class="slPageTop"><button class="slBack" onclick="slRealHome()">‹ Parcours d’entraînement</button><h1>Historique</h1></div>'+(rows||'<p>Aucune partie enregistrée.</p>'));
 }
 function realHome(){
  const pending=localStorage.getItem(realDraftKey)?'<div class="slNotice"><strong>Partie en cours</strong><div class="slNoticeButtons"><button onclick="realResumeDraft()">Reprendre</button><button class="secondary" onclick="realDiscardDraft()">Abandonner</button></div></div>':'';
  const d=realGet(),rounds=Array.isArray(d.rounds)?d.rounds:[],holes=rounds.flatMap(r=>r.holes||[]);
  realUI('<div class="slPageTop"><button class="slBack" onclick="slHome()">‹ Accueil</button><span class="slEyebrow">TON TABLEAU DE BORD</span><h1>Centre de données</h1><p>Choisis la statistique qui t’intéresse.</p></div>'+pending+
  '<div class="slTiles">'+
- slCard('▤','Parcours réels',rounds.length+' partie(s) enregistrée(s)','realStats()',true)+
+ slCard('▤','Parcours d’entraînement',slTrainingRounds().length+' partie(s) enregistrée(s)','slRealHome()',true)+
  slCard('＋','Importer une partie','Fichier JSON créé depuis FFGolf','realImportPage()')+
  
  
@@ -3400,7 +3400,7 @@ function realDiscardDraft(){if(!confirm('Abandonner cette partie en cours ?'))re
 
 /* Import FFGolf : uniquement scores bruts, par, golf/parcours et HCP de trou facultatif. */
 function realImportPage(){
- realUI('<div class="slPageTop"><button class="slBack" onclick="slRealHome()">‹ Parcours réel</button><span class="slEyebrow">PARCOURS RÉELS</span><h1>Importer une partie</h1><p>Envoie-moi les captures FFGolf (compétition ou amicale) : je te prépare un fichier JSON.</p></div><div class="info"><h3>Choisir le fichier</h3><input type="file" accept=".json,application/json" onchange="realImportJSON(this)"><p class="muted">Les cartes déjà enregistrées sont conservées. Aucun score net, SBA ou coup rendu n’est importé.</p><button class="secondary" onclick="realExportJSON()">Exporter mes parties réelles</button></div>');
+ realUI('<div class="slPageTop"><button class="slBack" onclick="slRealHome()">‹ Parcours d’entraînement</button><span class="slEyebrow">PARCOURS D’ENTRAÎNEMENT</span><h1>Importer une partie</h1><p>Envoie-moi les captures FFGolf (compétition ou amicale) : je te prépare un fichier JSON.</p></div><div class="info"><h3>Choisir le fichier</h3><input type="file" accept=".json,application/json" onchange="realImportJSON(this)"><p class="muted">Les cartes déjà enregistrées sont conservées. Aucun score net, SBA ou coup rendu n’est importé.</p><button class="secondary" onclick="realExportJSON()">Exporter mes parties réelles</button></div>');
  setActiveTab('progression');
 }
 function realParseRound(raw){
@@ -3475,10 +3475,10 @@ function realRecord(){let shotInput=document.getElementById('hs');if(!shotInput.
 function realBack(){if(realRecord()){realAt--;realPersistDraft();realHole()}}
 function realNext(){if(!realRecord())return;if(++realAt<realDraft.count){realPersistDraft();realHole();return}let d=realGet(),r=realDraft;d.rounds.push(r);if(!d.courses.some(c=>c.golf===r.golf&&c.name===r.name&&c.count===r.count))d.courses.push({golf:r.golf,name:r.name,count:r.count,pars:r.holes.map(h=>h.par)});realSave(d);localStorage.removeItem(realDraftKey);realDraft=null;realHistory()}
 function realStats(){
- let d=realGet(),a=d.rounds.flatMap(r=>r.holes);
+ let d={rounds:slTrainingRounds()},a=d.rounds.flatMap(r=>r.holes);
  let stats=[3,4,5].map(par=>{let h=a.filter(x=>x.par===par),n=h.length,pc=k=>n?Math.round(100*h.filter(x=>x.shots-x.par===k).length/n)+'%':'—',mean=n?(h.reduce((t,x)=>t+x.shots,0)/n).toFixed(2):'—';return '<div class="stat"><b>Par '+par+'</b><p>'+n+' trous · Moyenne '+mean+' coups · Birdies '+pc(-1)+' · Pars '+pc(0)+' · Bogeys '+pc(1)+' · Doubles '+pc(2)+'</p></div>'}).join('');
- let rows=d.rounds.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(r=>{let score=r.holes.reduce((v,h)=>v+h.shots,0),par=r.holes.reduce((v,h)=>v+h.par,0);return '<div class="histItem"><div><b>'+safe(r.golf)+' — '+safe(r.name)+'</b><small>'+safe(slDisplayDate(r.date))+' • '+r.count+' trous</small></div><div class="r"><b>'+score+'</b>'+(score-par>=0?'+':'')+(score-par)+'</div></div>'}).join('');
- realUI('<div class="slPageTop"><button class="slBack" onclick="slRealHome()">‹ Parcours réel</button><h1>Statistiques de parcours</h1></div><h2>Scores par type de trou</h2><div class="stats">'+stats+'</div>');
+ let rows=d.rounds.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(r=>{let score=r.holes.reduce((v,h)=>v+h.shots,0),par=r.holes.reduce((v,h)=>v+h.par,0);return '<div class="histItem"><div><b>'+safe([r.golf,r.name].filter(Boolean).join(' — '))+'</b><small>'+safe(slDisplayDate(r.date))+' • '+r.count+' trous</small></div><div class="r"><b>'+score+'</b>'+(score-par>=0?'+':'')+(score-par)+'</div></div>'}).join('');
+ realUI('<div class="slPageTop"><button class="slBack" onclick="slRealHome()">‹ Parcours d’entraînement</button><h1>Statistiques de parcours</h1></div><h2>Scores par type de trou</h2><div class="stats">'+stats+'</div>');
 }
 
 </script>
@@ -3489,18 +3489,18 @@ const rlGoals=()=>{try{return JSON.parse(localStorage.getItem(rlGoalKey)||'[]')}
 const rlRelative=r=>r.holes.reduce((a,h)=>a+h.shots-h.par,0);
 const rlRoundTotal=r=>r.holes.reduce((a,h)=>a+h.shots,0);
 function rlRecords(){
- const rounds=realGet().rounds;
+ const rounds=slTrainingRounds();
  if(!rounds.length)return '<p>Aucun record tant qu’aucune partie n’est enregistrée.</p>';
  const best=n=>rounds.filter(r=>r.count===n).sort((a,b)=>rlRelative(a)-rlRelative(b))[0];
- const result=r=>r?rlRoundTotal(r)+' coups ('+(rlRelative(r)>0?'+':'')+rlRelative(r)+'), '+safe(r.golf)+' — '+safe(r.name):'—';
+ const result=r=>r?rlRoundTotal(r)+' coups ('+(rlRelative(r)>0?'+':'')+rlRelative(r)+'), '+safe([r.golf,r.name].filter(Boolean).join(' — ')):'—';
  const mostBirdies=Math.max(...rounds.map(r=>r.holes.filter(h=>h.shots<h.par).length));
  const longest=rounds.reduce((best,r)=>{let n=0,m=0;for(const h of r.holes){n=h.shots===h.par?n+1:0;m=Math.max(n,m)}return Math.max(best,m)},0);
  const byCourse=new Map();
  for(const r of rounds){const k=r.golf+' / '+r.name+' / '+r.count;let old=byCourse.get(k);if(!old||rlRelative(r)<rlRelative(old))byCourse.set(k,r)}
- return '<div class="info"><h3>Records personnels — parcours réels</h3><p>Meilleur 9 trous : '+result(best(9))+'</p><p>Meilleur 18 trous : '+result(best(18))+'</p><p>Birdies ou mieux sur une partie : '+mostBirdies+'</p><p>Plus longue série de pars : '+longest+'</p><h4>Meilleures cartes par parcours</h4>'+[...byCourse.values()].map(result).map(x=>'<p>'+x+'</p>').join('')+'</div>';
+ return '<div class="info"><h3>Records personnels — parcours d’entraînement</h3><p>Meilleur 9 trous : '+result(best(9))+'</p><p>Meilleur 18 trous : '+result(best(18))+'</p><p>Birdies ou mieux sur une partie : '+mostBirdies+'</p><p>Plus longue série de pars : '+longest+'</p><h4>Meilleures cartes par parcours</h4>'+[...byCourse.values()].map(result).map(x=>'<p>'+x+'</p>').join('')+'</div>';
 }
 function rlGoalsPage(){
- const goals=rlGoals(),rs=realGet().rounds;
+ const goals=rlGoals(),rs=slTrainingRounds();
  const items=goals.map((g,i)=>{
   const matches=rs.filter(r=>r.count===g.count), recent=matches.slice(-5);
   const value=recent.length?recent.reduce((a,r)=>a+rlRoundTotal(r),0)/recent.length:null;
@@ -3516,16 +3516,16 @@ function rlAddGoal(){
 }
 function rlRemoveGoal(i){const goals=rlGoals();goals.splice(i,1);localStorage.setItem(rlGoalKey,JSON.stringify(goals));rlGoalsPage()}
 function rlComparison(){
- const rs=realGet().rounds;
+ const rs=slTrainingRounds();
  const months=[...new Set(rs.map(r=>(r.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
  if(months.length<2){realUI('<h1>Comparaison mensuelle</h1><p>Il faut des parties enregistrées sur deux mois différents.</p><button onclick="realHome()">Retour</button>');return}
  const selector=(id,v)=>'<select id="'+id+'" onchange="rlCompareRender()">'+months.map(m=>'<option value="'+m+'" '+(m===v?'selected':'')+'>'+m+'</option>').join('')+'</select>';
- realUI('<h1>Comparaison mensuelle</h1><p>Statistiques des parcours réels uniquement.</p><label>Mois A</label>'+selector('rlMonthA',months[1])+'<label>Mois B</label>'+selector('rlMonthB',months[0])+'<div id="rlCompareData"></div><button class="secondary" onclick="realHome()">Retour</button>');rlCompareRender();
+ realUI('<h1>Comparaison mensuelle</h1><p>Statistiques des parcours d’entraînement uniquement.</p><label>Mois A</label>'+selector('rlMonthA',months[1])+'<label>Mois B</label>'+selector('rlMonthB',months[0])+'<div id="rlCompareData"></div><button class="secondary" onclick="realHome()">Retour</button>');rlCompareRender();
 }
 function rlCompareRender(){
  const area=document.getElementById('rlCompareData'),selA=document.getElementById('rlMonthA'),selB=document.getElementById('rlMonthB');
  if(!area||!selA||!selB)return;
- const d=realGet().rounds,a=selA.value,b=selB.value;
+ const d=slTrainingRounds(),a=selA.value,b=selB.value;
  if(a===b){area.innerHTML='<p class="muted">Choisis deux mois différents pour comparer les performances.</p>';return}
  const summarise=m=>{
   const rounds=d.filter(x=>typeof x.date==='string'&&x.date.startsWith(m));
@@ -3558,11 +3558,11 @@ function rlCompareRender(){
  }).join('')+'</div><p class="muted">Les scores des parties de 9 et 18 trous sont calculés séparément. Les putts non renseignés sont exclus. Une variation repose uniquement sur les données disponibles pour chaque mois.</p>';
 }
 function rlInsights(){
- const all=realGet().rounds.flatMap(r=>r.holes);
+ const all=slTrainingRounds().flatMap(r=>r.holes);
  if(!all.length){realUI('<h1>Points à travailler</h1><p>Ajoute des cartes de score pour obtenir une analyse.</p><button onclick="realHome()">Retour</button>');return}
  const byPar=[3,4,5].map(par=>{const a=all.filter(h=>h.par===par);return {par,n:a.length,over:a.length?a.reduce((s,h)=>s+h.shots-h.par,0)/a.length:null}}).filter(x=>x.n);
  const worst=byPar.slice().sort((a,b)=>b.over-a.over)[0],putts=all.filter(h=>h.putts!==null),pavg=putts.length?putts.reduce((s,h)=>s+h.putts,0)/putts.length:null;
- realUI('<h1>Points à travailler</h1><div class="info"><h3>Indicateurs des parcours réels</h3><p>Le type de trou avec le plus de coups au-dessus du par en moyenne est le <b>par '+worst.par+'</b> : '+worst.over.toFixed(2)+' coup(s) au-dessus du par sur '+worst.n+' trous.</p><p>Putts moyens : '+(pavg===null?'non renseignés':pavg.toFixed(2)+' sur '+putts.length+' trous documentés')+'</p><p class="muted">Ces scores indiquent où tes résultats sont les moins bons, mais ne permettent pas à eux seuls d’attribuer les coups perdus au drive, aux approches ou au putting.</p></div><button onclick="realHome()">Retour</button>');
+ realUI('<h1>Points à travailler</h1><div class="info"><h3>Indicateurs des parcours d’entraînement</h3><p>Le type de trou avec le plus de coups au-dessus du par en moyenne est le <b>par '+worst.par+'</b> : '+worst.over.toFixed(2)+' coup(s) au-dessus du par sur '+worst.n+' trous.</p><p>Putts moyens : '+(pavg===null?'non renseignés':pavg.toFixed(2)+' sur '+putts.length+' trous documentés')+'</p><p class="muted">Ces scores indiquent où tes résultats sont les moins bons, mais ne permettent pas à eux seuls d’attribuer les coups perdus au drive, aux approches ou au putting.</p></div><button onclick="realHome()">Retour</button>');
 }
 
 
@@ -3733,12 +3733,12 @@ function ptStats(){
  '<p class="muted">Statistiques fondées uniquement sur les coups enregistrés, sans valeurs de démonstration ni index putting estimé.</p>');
 }
 
-</script><script src="swiinglab-extensions.js?v=20261226-redesign"></script>
+</script><script src="swiinglab-extensions.js?v=20261226-fix1"></script>
 
 <script>
 /* Format d'affichage global ; les dates stockées et les champs date restent ISO. */
 function slDisplayDate(value){if(!value)return '—';const raw=String(value),m=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[3]+'/'+m[2]+'/'+m[1];const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});}
 </script>
-<script src="swiinglab-redesign.js?v=20261226"></script>
+<script src="swiinglab-redesign.js?v=20261226-fix1"></script>
 </body>
 </html>
